@@ -1,0 +1,11 @@
+/scratch/
+/public/
+/android/assets/
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.p12
+pass
+.env*
+local.properties
