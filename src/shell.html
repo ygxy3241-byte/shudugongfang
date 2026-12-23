@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="可离线使用的数独练习工作台。支持候选数多色高亮、链式推理、画图、智能提示、技巧练习和自定义题目。">
+<title>数独工坊 · 数独练习与推理</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' rx='8' fill='%23256cdd'/%3E%3Cpath fill='white' d='M6 6h6v6H6zM20 6h6v6h-6zM13 13h6v6h-6zM6 20h6v6H6zM20 20h6v6h-6z'/%3E%3C/svg%3E">
+<style>
+<!--STYLE-->
+</style>
+</head>
+<body>
+<header id="topbar"><div class="top-inner" id="top"></div></header>
+<main id="app">
+  <section id="play" aria-label="数独棋盘">
+    <div id="status"></div>
+    <div id="boardFrame">
+      <div id="rows" class="axis"></div>
+      <div id="board" tabindex="0" role="grid" aria-label="数独棋盘，方向键选择格子，数字键填数">
+        <div id="squares"></div>
+        <svg id="marks" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="none"></svg>
+        <svg id="liveInk" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="none"></svg>
+        <svg id="rules" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="none"></svg>
+        <div id="shade" hidden></div>
+      </div>
+      <div id="cols" class="axis"></div>
+    </div>
+  </section>
+  <aside id="control" aria-label="解题工具">
+    <section id="tools" class="panel" aria-label="操作区"></section>
+    <section id="lightbox" class="panel" aria-label="多选高亮"></section>
+    <div id="actions"></div>
+  </aside>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="lens" hidden></div>
+<input type="file" accept="image/*" id="photoFile" hidden>
+<input type="file" accept=".json,application/json" id="dataFile" hidden>
+<noscript>请用支持 JavaScript 的浏览器打开数独工坊。</noscript>
+<script>
+(() => {
+'use strict';
+<!--SCRIPTS-->
+})();
+</script>
+</body></html>

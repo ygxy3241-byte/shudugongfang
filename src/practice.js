@@ -1,0 +1,105 @@
+/* Choose by tier, target score or a proof found on a full 17-clue grid. */
+const practiceSkills=['chainmixed','ring','chaingroup','chainxy','chainx','alsxz','alsxy','chainals','cellchain','regionchain','forcing','blossom','vwxyz','uvwxyz'];
+function openPractice(k,band=0){
+  meta.lastTier=k;
+  start(infoLevel('practice',k,0,dayKey(),band));
+}
+function newGame(back=null,tab=0){
+  const go=i=>newGame(back,i),again=()=>go(tab);
+  const clues=['无错误次数限制','唯一数与基础排除','交叉排除与区块','数组、短链与鱼形','复杂图形与组合推理','17 数 · 多步进阶推理','','17 数 · 长链与连续推理'];
+  const tierList=()=>'<div class="difficulty-list">'+tiers.map((k,i)=>act(modalAction(()=>openPractice(k)),names[k],
+    '<span class="grade-glyph" data-step="'+i+'">'+icon(['sun','puzzle','grid','bars','medal','quick','chain'][i],21)+'</span>'+
+    '<span class="tile-main"><b>'+names[k]+'</b><small>'+clues[k]+'</small></span><span class="tile-tail">'+bands[k]+'</span>'+icon('right',16),'tile difficulty-row')).join('')+'</div>';
+  const chooseBand=()=>{
+    const options=[];
+    for(let lo=600;lo<=1900;lo+=100){
+      const k=Rating.tier(lo),count=bank[k].filter(([,s])=>s>=lo&&(lo===1900||s<lo+100)).length;
+      const title=lo+(lo===1900?' 及以上':' – '+(lo+99));
+      if(count)options.push(act(modalAction(()=>openPractice(k,lo)),title,'<strong>'+title+'</strong><small>'+names[k]+' · '+count+' 题</small>','score-band'));
+    }
+    return '<p class="sm dim">选择分数段开始练习。1000 分及以上均为 17 数题。</p><div class="band-list">'+options.join('')+'</div>';
+  };
+  const specials=()=>'<p class="sm dim">从完整的 17 数题开始，或直接练习目标技巧出现的那一步。不同解法可能用到其他技巧。</p>'+
+    tiles(practiceSkills.filter(id=>packs[id]?.length).map(id=>tile(()=>specialMenu(id,again),lessonName(id),'',id==='ring'?'reset':'chain',packs[id].length+' 题')));
+  modal('new','新游戏',()=>segments(['按难度','按分数','链与环'],tab,go)+[tierList,chooseBand,specials][tab]()+
+   '<div class="row">'+callBtn(()=>levelGrid('six',6,0,again),'六宫格','six','flex')+callBtn(()=>openEditor('',again),'自定义','pencil','flex')+'</div>'+
+   '<div class="spread">'+callSm(()=>start(infoSample()),'17 数参考题','puzzle','blue')+callSm(()=>ratingDialog(again),'难度解析','bars','blue')+'</div>',{back,width:462});
+}
+function specialMenu(id,back,fixed=null){
+  const pool=packs[id],recent=new Set([g.info.origin||g.info.p,...meta.recent.map(x=>x.origin||x.p)]);
+  const lookup=n=>bank[Math.floor(n/1000)][n%1000][0];
+  const fresh=pool.filter(n=>!recent.has(lookup(n))),choices=fresh.length?fresh:pool.filter(n=>lookup(n)!==(g.info.origin||g.info.p));
+  const pick=fixed??(choices.length?choices[Math.floor(Math.random()*choices.length)]:pool[0]);
+  const k=Math.floor(pick/1000),index=pick%1000,[p,score]=bank[k][index];
+  const begin=skip=>{
+    const info={p,score,level:k,index,id:'free-'+uid(),mode:'practice',label:names[k],target:id,grade:ratingVersion};
+    if(!skip){start(info);return}
+    const stage=Rating.replay(p,trails.rows[k][index],trails.names,id);
+    if(!stage)return message('这道题的推理顺序已改变，请换一题');
+    start({...info,...stage,id:'drill-'+uid(),origin:p,mode:'drill',label:'专项练习',score:0});
+    message('已到关键一步，点“提示”查看推理');
+  };
+  modal('special',lessonName(id),()=>'<div class="spread"><span class="tag">17 数 · '+names[k]+' '+score+' 分</span>'+callSm(()=>specialMenu(id,back),'换一题','reset','blue')+'</div>'+
+    '<p class="prose">'+tips[id]+'</p>'+tiles([
+      tile(()=>begin(false),'从完整题面开始','独立解题，提示会按逻辑顺序给出','puzzle'),
+      tile(()=>begin(true),'从关键一步开始','保留此前的推理删数，自行开启候选','quick'),
+      tile(()=>lesson(id,0,()=>specialMenu(id,back)),'先看分步例题','观察、推理，再验证结论','book')]),{back});
+}
+function ratingDialog(back=null){
+  const info=g.info,p=info.origin||info.p;
+  const k=info.level,index=info.index;
+  const row=bank[k]?.[index]?.[0]===p?trails.rows[k][index]:null;
+  const r=info.mode==='lesson'?{}:row?Rating.unpack(p,row,trails.names):Rating.evaluate(p,info.origin?S.solve(p).solution:g.sol);
+  const practice=packs[r.hardest]?.includes(k*1000+index)&&row&&info.mode!=='drill';
+  const ids=Object.keys(r.counts||{}).sort((a,b)=>L.coeff[b]-L.coeff[a]);
+  const intro=info.mode==='lesson'?'技巧例题从中途局面开始，按目标技巧标注系数。':info.origin?'以下是这道专项练习的完整原题评分。':'分数按原题推理过程估算，用时、错误、提示和笔记都不影响难度。';
+  const heading=info.mode==='lesson'?lessonName(info.lessonId):r.partial?'暂不定级':names[r.level]+' · '+r.score+' 分';
+  modal('rating','难度解析',()=>'<div class="modal-action highlight"><b>'+safe(heading)+'</b><p class="sm">'+intro+'</p></div>'+
+    (info.mode==='lesson'?tile(()=>lesson(info.lessonId,0,()=>ratingDialog(back),info.variant||0),'查看技巧','难度系数 '+L.coeff[info.lessonId].toFixed(1),'book'):
+    r.partial?'<p class="prose">当前逻辑解法未能完整解出本题。搜索分支数不计为难度分。</p>':
+    r.level===6?'<p class="prose">六宫格按每个空格 4 分计算。</p>':
+    '<div class="hero-stat">'+metric('已知数',r.clues)+metric('链式步骤',r.chains)+metric('最长连接',r.longest)+'</div>'+
+    '<div class="score-breakdown">'+[['基础难度',r.base],['推理工作量',r.load],['复杂组合与链长',r.links]].map(([name,v])=>'<div class="spread"><span>'+name+'</span><b>'+v+' 分</b></div>').join('')+'</div>'+
+    '<p class="sm dim">优先采用简单解法。主要看最难技巧、重复推理次数和链长。不同解法的难度感受可能不同。</p>'+
+    (practice?callBtn(()=>specialMenu(r.hardest,()=>ratingDialog(back),k*1000+index),'练习本题最难的一步','chain','wide primary'):'')+
+    (ids.length?'<h3>推理路径中的技巧</h3>'+tiles(ids.map(id=>tile(()=>lesson(id,0,()=>ratingDialog(back)),lessonName(id),'难度系数 '+L.coeff[id].toFixed(1),'',r.counts[id]+' 次'))):'<p class="prose">仅用唯一数即可解完本题。基础难度由空格数量和隐性唯一数的使用次数估算。</p>')),{back,width:464});
+}
+
+function scanMenu(tab=4,back=null,cache=null){
+  if(blocked()||!failSafe())return;
+  const m=legal(),search=cache||{engine:L.analysis(m,g.sol),steps:{}};
+  const ids=courses[tab][1],again=()=>scanMenu(tab,back,search);
+  const check=id=>{
+    if(!Object.hasOwn(search.steps,id))search.steps[id]=search.engine.find(id)||null;
+    return search.steps[id];
+  };
+  const choose=id=>{
+    const step=check(id);
+    if(!step){
+      modal('noPattern',lessonName(id),()=>'<p class="prose">本盘暂未找到能用这招填数或删数的结构。</p><p class="modal-action">'+tips[id]+'</p>',
+        {back:again,foot:()=>callBtn(again,'返回扫描')+callBtn(()=>lesson(id,0,again),'查看例题','book','primary')});
+      return;
+    }
+    closeDialog();view={kind:'hint',step,scanned:tab};offerGuide();g.hints++;refresh();
+  };
+  modal('scan','技巧扫描',()=>segments(courses.map(c=>c[0]),tab,i=>scanMenu(i,back,search))+
+    '<div class="spread sm"><span class="dim">按合法候选与已有删数查找</span><b id="scanState" class="blue">正在检查</b></div>'+
+    '<div id="scanItems" class="tile-list">'+ids.map(id=>tile(()=>choose(id),lessonName(id),'','', '检查中','scan-row')).join('')+'</div>'+
+    '<p class="sm dim">每项展示一个可用步骤。长链与待定数组有搜索上限，未找到时仍可手动推理。</p>',{back,width:498,onopen:()=>{
+      const el=$('#scanItems'),buttons=[...el.children],counter=$('#scanState');
+      let n=0,hits=0;
+      function advance(){
+        if(!el.isConnected)return;
+        const start=performance.now();
+        while(n<ids.length&&performance.now()-start<18){
+          const s=check(ids[n]),b=buttons[n++];
+          b.querySelector('.tile-tail').textContent=s?(s.place?'可填数':'可删 '+s.cuts.length+' 项'):'看例题';
+          if(s){hits++;b.classList.add('possible')}
+        }
+        counter.textContent=n===ids.length?'可用 '+hits+' 项':n+' / '+ids.length;
+        if(n<ids.length)requestAnimationFrame(advance);
+        else if(el.parentElement.scrollTop===0)buttons.filter(b=>b.classList.contains('possible')).reverse().forEach(b=>el.prepend(b));
+      }
+      requestAnimationFrame(advance);
+    }});
+}
