@@ -1,0 +1,132 @@
+name: Windows test build
+on:
+  push:
+    paths:
+      - windows/**
+      - .github/workflows/windows-test.yml
+      - sudoku-workshop.html
+      - src/**
+      - build.js
+  pull_request:
+    paths:
+      - windows/**
+      - .github/workflows/windows-test.yml
+      - sudoku-workshop.html
+      - src/**
+      - build.js
+permissions:
+  contents: read
+jobs:
+  build-windows:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: core.autocrlf
+          GIT_CONFIG_VALUE_0: "false"
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 20
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: 10.0.x
+      - name: Build exact offline content
+        run: |
+          node build.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code -- sudoku-workshop.html
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Publish self-contained Windows x64 executable
+        run: |
+          dotnet publish windows/SudokuWorkshop.csproj -c Release -o publish/windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $files = @(Get-ChildItem publish/windows -Recurse -File)
+          $exe = Join-Path (Resolve-Path publish/windows) 'Sudoku-Workshop-Windows-Test.exe'
+          if (!(Test-Path $exe)) { throw "Missing executable" }
+          if ($files.Count -ne 1) { $files | Select-Object Name; throw "Expected a single-file executable" }
+          $stream = [System.IO.File]::OpenRead($exe)
+          try {
+            if ($stream.ReadByte() -ne 77 -or $stream.ReadByte() -ne 90) { throw "Invalid PE" }
+          } finally { $stream.Dispose() }
+      - name: Smoke test actual Windows executable
+        run: |
+          $exe = (Resolve-Path publish/windows/Sudoku-Workshop-Windows-Test.exe).Path
+          $report = Join-Path $env:RUNNER_TEMP 'Windows-smoke.txt'
+          $process = Start-Process -FilePath $exe -ArgumentList @('--smoke-test', "`"$report`"") -PassThru
+          if (!$process.WaitForExit(150000)) {
+            Stop-Process -Id $process.Id -Force
+            throw "Windows smoke test timed out"
+          }
+          if (Test-Path $report) { Get-Content $report } else { throw "Missing smoke test report" }
+          if ($process.ExitCode -ne 0 -or (Get-Content $report -Raw) -notmatch '^PASS:') { throw "Windows smoke test failed" }
+          Copy-Item $report publish/windows/Windows-smoke.txt
+      - name: Record source and executable integrity
+        run: |
+          $hash = (Get-FileHash publish/windows/Sudoku-Workshop-Windows-Test.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Sudoku-Workshop-Windows-Test.exe" | Set-Content -Encoding ascii publish/windows/SHA256-Windows.txt
+          "Source commit: $env:GITHUB_SHA", "Windows version: $((Get-CimInstance Win32_OperatingSystem).Caption)", "Architecture: x64", "Authenticode: $((Get-AuthenticodeSignature publish/windows/Sudoku-Workshop-Windows-Test.exe).Status)", "WebView2 runtime required" | Set-Content -Encoding utf8 publish/windows/Windows-metadata.txt
+          Copy-Item windows/README.md publish/windows/Windows-README.md
+      - name: Collect Microsoft redistribution licenses
+        run: |
+          $assets = Get-Content windows/obj/project.assets.json -Raw | ConvertFrom-Json
+          $folders = @($assets.packageFolders.PSObject.Properties.Name)
+          $names = @('microsoft.netcore.app.runtime.win-x64', 'microsoft.windowsdesktop.app.runtime.win-x64', 'microsoft.web.webview2')
+          New-Item -ItemType Directory -Force $env:RUNNER_TEMP/Microsoft-notices | Out-Null
+          foreach ($name in $names) {
+            $copied = 0
+            foreach ($folder in $folders) {
+              $packageDir = Join-Path $folder $name
+              if (!(Test-Path $packageDir)) { continue }
+              foreach ($version in Get-ChildItem $packageDir -Directory) {
+                $notices = Get-ChildItem $version.FullName -File -Recurse | Where-Object { $_.Name -match '^(license|third[-_ ]?party[-_ ]?notices?|eula)([. _-].*)?$' }
+                foreach ($file in $notices) {
+                  $leaf = "$name-$($version.Name)-$($file.Name)"
+                  Copy-Item $file.FullName (Join-Path $env:RUNNER_TEMP/Microsoft-notices $leaf) -Force
+                  $copied++
+                }
+              }
+            }
+            if ($copied -eq 0) {
+              # Shared SDK installations may provide the identical .NET legal files.
+              if ($name -like 'microsoft.*.app.runtime.win-x64') {
+                $shared = if ($name -like '*windowsdesktop*') { 'Microsoft.WindowsDesktop.App' } else { 'Microsoft.NETCore.App' }
+                $notices = Get-ChildItem (Join-Path $env:DOTNET_ROOT "shared/$shared") -File -Recurse | Where-Object { $_.Name -match '^(license|third[-_ ]?party[-_ ]?notices?)([. _-].*)?$' }
+                foreach ($file in $notices) {
+                  Copy-Item $file.FullName (Join-Path $env:RUNNER_TEMP/Microsoft-notices "$name-$($file.Directory.Name)-$($file.Name)") -Force
+                  $copied++
+                }
+              }
+              if ($copied -eq 0) { throw "Missing redistribution notices: $name" }
+            }
+          }
+          Compress-Archive -Path $env:RUNNER_TEMP/Microsoft-notices/* -DestinationPath publish/windows/Microsoft-notices.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-test
+          if-no-files-found: error
+          path: publish/windows/
+  publish-windows:
+    needs: build-windows
+    if: github.event_name == 'push' && github.repository == 'ygxy3241-byte/shudugongfang' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release v1.0.1-test.1-windows'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: windows-test
+      - name: Publish separate Windows test prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tr -d '\r' < SHA256-Windows.txt | sha256sum --check -
+          gh release create v1.0.1-test.1-windows Sudoku-Workshop-Windows-Test.exe SHA256-Windows.txt Windows-smoke.txt Windows-metadata.txt Windows-README.md Microsoft-notices.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "数独工坊 1.0.1 Windows 测试版 1" \
+            --notes "Windows 10/11 x64 测试版。直接运行 EXE，无需安装本程序；需要 Microsoft Edge WebView2 Runtime。自带 .NET、题库与技巧说明，可离线解题。本版存档独立，请用游戏内功能导出和导入进度。EXE 未进行 Authenticode 签名。Windows CI 已运行实际 EXE；验证报告及文件校验值附于本页。APK 已另行发布，原发布及其标签未改动。"
