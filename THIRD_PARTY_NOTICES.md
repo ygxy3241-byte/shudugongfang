@@ -1,0 +1,16 @@
+# 数独工坊：题目来源与许可
+
+## Gordon Royle 的 17-clue collection · CC BY 2.5
+
+**署名：Gordon Royle 与 The University of Western Australia（西澳大学）。**
+上游亦致谢 Glenn Fowler、Kohei Noshita、Håvard Graff 等贡献者。题面集合按 [Creative Commons Attribution 2.5 Generic](https://creativecommons.org/licenses/by/2.5/) 使用；作者和大学未为本项目背书。
+
+- 范围：`src/bank.json` 极端档（索引 5，610 题）与深渊档（索引 7，751 题）的 17 个已知数题面，以及另附的默认参考题（快照第 5294 行）。这不是对整个练习库、所有教学示例、评分或代码一概适用的许可。
+- 来源：[原始集合页面](http://staffhome.ecm.uwa.edu.au/~00013890/sudokumin.php)、[固定的 MetaSudoku 数据快照](https://github.com/Quuxplusone/MetaSudoku/blob/a66aae2e67b48a3c003c45664357f3f47adb9f71/gordon-royle.txt)（49,151 行）、[该快照附带的署名与许可声明](https://github.com/Quuxplusone/MetaSudoku/blob/a66aae2e67b48a3c003c45664357f3f47adb9f71/LICENSE)。此前使用过 Tdoku 收录的题目；本版以可核对许可的 Royle 快照为准。
+- 改动：从集合中选题；重复出现的等价布局可能交换带/栈、带内行或栈内列、转置棋盘、重新标记数字。项目另行验解、评分、分档、计算推理记录与练习步骤。默认参考题的题面与来源行相同。
+- [逐题来源索引](data/royle-provenance.json)标注原始行号；运行 `python3 test/royle-source.py /path/to/gordon-royle.txt` 可独立核验快照及题面对照。测试版将极端档索引 486 替换为第 27906 行的等价布局，评分 1165；不改变其他题目的存档索引。
+- 保留本声明及应用内「操作说明 → 技巧与题目来源」中的署名。上游 MetaSudoku 程序的 MIT 许可证不是此第三方题集的许可证；本项目未引入 MetaSudoku 的程序代码。
+
+## Sudoku Exchange 与其他材料
+
+[Sudoku Exchange Puzzle Bank](https://github.com/grantm/sudoku-exchange-puzzle-bank) 的上游将题库[贡献至公共领域](https://github.com/grantm/sudoku-exchange-puzzle-bank/blob/master/LICENSE.txt)。项目也包括本地生成题。算法、评分和讲解由本项目实现；教学演示中可能含基于来源题面的局部状态。技巧参考及用户提供的参考局面见 [README](README.md)。本项目原创代码按仓库 [MIT 许可证](LICENSE) 提供，不因此变更第三方资料的许可。

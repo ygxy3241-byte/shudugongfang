@@ -1,10 +1,26 @@
 #!/usr/bin/env bash
 set -eu
 cd "$(dirname "$0")"/..
-SDK=$PWD/scratch/sdk
+# Test and release builds must never share a signing key or application data.
+if [[ ${TEST_APK:-0} == 1 ]]; then
+  SDK=$PWD/scratch/test-sdk
+  output=$PWD/Sudoku-Workshop-Test.apk
+else
+  SDK=$PWD/scratch/sdk
+  output=$PWD/Sudoku-Workshop.apk
+fi
 T=${BUILD_TOOLS:-${ANDROID_HOME}/build-tools/35.0.0}
 J=${ANDROID_JAR:-${ANDROID_HOME}/platforms/android-35/android.jar}
 mkdir -p "$SDK/classes" "$SDK/dex" android/assets
+manifest="$PWD/android/AndroidManifest.xml"
+if [[ ${TEST_APK:-0} == 1 ]]; then
+  sed -e 's/package="cn.sudoku.workshop.offline"/package="cn.sudoku.workshop.offline.test"/' \
+      -e 's/android:name=".MainActivity"/android:name="cn.sudoku.workshop.offline.MainActivity"/' \
+      -e 's/android:label="数独工坊"/android:label="数独工坊（测试版）"/' \
+      -e 's/android:versionName="1.0"/android:versionName="1.0.1-test.1"/' \
+      -e 's/android:versionCode="1"/android:versionCode="2"/' "$manifest" > "$SDK/AndroidManifest.xml"
+  manifest="$SDK/AndroidManifest.xml"
+fi
 node build.js
 python3 - <<'PY'
 from pathlib import Path
@@ -30,7 +46,7 @@ PY
 java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$J" -d "$SDK/classes" android/MainActivity.java
 "$T/d8" --lib "$J" --min-api 26 --output "$SDK/dex" "$SDK"/classes/cn/sudoku/workshop/offline/*.class
 "$T/aapt2" compile --dir android/res -o "$SDK/res.zip"
-"$T/aapt2" link -o "$SDK/app.apk" -I "$J" --manifest android/AndroidManifest.xml -A android/assets "$SDK/res.zip"
+"$T/aapt2" link -o "$SDK/app.apk" -I "$J" --manifest "$manifest" -A android/assets "$SDK/res.zip"
 zip -qj "$SDK/app.apk" "$SDK/dex/classes.dex"
 "$T/zipalign" -f 4 "$SDK/app.apk" "$SDK/aligned.apk"
 umask 077
@@ -39,6 +55,6 @@ if [ ! -f workshop.p12 ]; then
  openssl rand -hex 24 > pass
  keytool -genkeypair -keystore workshop.p12 -storepass:file pass -alias workshop -keyalg RSA -keysize 3072 -validity 15000 -dname 'CN=Sudoku Workshop'
 fi
-"$T/apksigner" sign --ks workshop.p12 --ks-pass file:pass --out ../../Sudoku-Workshop.apk aligned.apk
-"$T/apksigner" verify --verbose ../../Sudoku-Workshop.apk
-"$T/aapt" dump badging ../../Sudoku-Workshop.apk|head -10
+"$T/apksigner" sign --ks workshop.p12 --ks-pass file:pass --out "$output" aligned.apk
+"$T/apksigner" verify --verbose "$output"
+"$T/aapt" dump badging "$output"|head -10

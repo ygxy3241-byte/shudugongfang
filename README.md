@@ -132,12 +132,12 @@ node test/download.js
 ## 资料与题源
 
 - 技巧规则参考 [HoDoKu](https://hodoku.sourceforge.net/en/techniques.php) 的[鱼形](https://hodoku.sourceforge.net/en/tech_fishfs.php)、[链与环](https://hodoku.sourceforge.net/en/tech_chains.php)、[ALS](https://hodoku.sourceforge.net/en/tech_als.php)、[唯一矩形](https://hodoku.sourceforge.net/en/tech_ur.php)和[融合待定数组](https://hodoku.sourceforge.net/en/tech_misc.php)，以及 [SudokuWiki 的 Almost Locked Pair](https://www.sudokuwiki.org/Almost_Locked_Pair)、[Cell Forcing Chains](https://www.sudokuwiki.org/Cell_Forcing_Chains)、[Sukaku Explainer 的规则说明](https://github.com/SudokuMonster/SukakuExplainer/tree/master/diuf/sudoku/solver/rules)和用户提供的技巧截图。中文解释和识别程序由本项目编写。
-- 九宫格与六宫格包含本地生成题。部分九宫格选自 [Sudoku Exchange Puzzle Bank](https://github.com/grantm/sudoku-exchange-puzzle-bank) 的公共领域题集。十七数题选自 [Tdoku 数据包](https://github.com/t-dillon/tdoku) 的 puzzles2_17_clue，来自 Gordon Royle、Mladen Dobrichev 等研究者整理的 49,158 道公开十七数题。仅使用题面数据，每道题都由本项目独立验解、评分、筛选。
+- 第三方题库：两档十七数题及额外参考题来自 Gordon Royle 的 17-clue collection，署名 Gordon Royle 与 The University of Western Australia，采用 [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)。其他题目包含本地生成题和 Sudoku Exchange 的公共领域题。见[完整来源与许可](THIRD_PARTY_NOTICES.md)。
 
 ## 免费开源与安卓构建
 
-原创代码采用 [MIT 许可证](LICENSE)，允许免费使用、修改和商用，分发时请保留版权和许可声明。第三方题面数据沿用各自的授权条件。十七数数据的再分发许可尚未核实，公开发布前需核实或替换。
+原创代码采用 [MIT 许可证](LICENSE)，允许免费使用、修改和商用，分发时请保留版权和许可声明。第三方题面数据沿用各自授权，不能将整个应用的所有数据统称为 MIT。
 
 在 Linux 下准备 Node.js 20、JDK 17、Python 3、OpenSSL、zip 和 Android SDK。设置 ANDROID_HOME，安装 platforms;android-35 和 build-tools;35.0.0 后运行 `bash android/build.sh`。输出 Sudoku-Workshop.apk，支持 Android 8.0 及以上版本。第一次构建会在 scratch/sdk 下生成签名文件 workshop.p12 和密码文件 pass，请私下备份，切勿提交。不同签名无法直接覆盖安装，请先导出进度。
 
-GitHub Actions 会测试代码并生成网页和临时签名的测试 APK。每次云构建使用独立密钥，正式版本请使用固定密钥签名。网页版可将 public 目录部署到静态托管服务。
+本地运行 `TEST_APK=1 bash android/build.sh` 可构建独立测试版 `Sudoku-Workshop-Test.apk`。测试包名为 `cn.sudoku.workshop.offline.test`，不会覆盖原版存档。GitHub Actions 会生成网页和临时签名的测试 APK；不同云构建的签名可能不同，升级前请先导出进度。这不是正式签名升级包。网页版可将 public 目录部署到静态托管服务。

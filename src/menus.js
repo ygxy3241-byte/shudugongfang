@@ -258,7 +258,7 @@ function help(back=null){
     ['找链与删数','先选数字再点含该候选的格子。绿色表示可以连接的节点。由假接强链，由真接弱链。支持区块和最多四格的 ALS。点击自动找链可搜索短链。推理仅使用合法候选及明确的删数，不把漏写的笔记当作排除依据。'],
     ['十七数与难度','极端和深渊的完整题面各有 17 个已知数。新游戏里可以按分数段选题，也能选择连续环或 ALS 等专项。评分由本地解题器按一条可行路径估算。“更多 → 难度解析”可以查看原题的推理步骤统计。'],
     ['练习与进度','点左上角进入练习场，可选题、挑战、查看技巧和统计。进度自动保存在当前浏览器，最近 12 道未完成题可继续。本机每日榜不关联任何账号。可从设置导出进度。'],
-    ['技巧与题目来源','技巧按 HoDoKu、SudokuWiki 与 Sukaku Explainer 的公开规则实现。题库包含本地生成的题目、Sudoku Exchange 的公共领域题目，以及 Tdoku 收录的 Gordon Royle 等研究者整理的 17 数题。每道题都独立验证了唯一解。'],
+    ['技巧与题目来源','技巧按 HoDoKu、SudokuWiki 与 Sukaku Explainer 的公开规则实现。题库含本地生成题及 Sudoku Exchange 的公共领域题。极端、深渊档的 1,361 道十七数题和另附的参考题源自 Gordon Royle 的 17-clue collection；署名 Gordon Royle 与 The University of Western Australia。上游还致谢 Glenn Fowler、Kohei Noshita、Håvard Graff 等贡献者。本项目筛选题目、调整等价布局或数字、独立评分，并生成推理记录。许可：<a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a>（https://creativecommons.org/licenses/by/2.5/）；来源：<a href="https://github.com/Quuxplusone/MetaSudoku/blob/a66aae2e67b48a3c003c45664357f3f47adb9f71/gordon-royle.txt">MetaSudoku / gordon-royle.txt</a>。原创代码另按 MIT 许可。'],
     ['键盘操作','方向键选格，1–9 填数，Shift + 数字切换高亮。D 切换画图，N 切换笔记，Q 切换快捷输入，H 查看提示。退格键擦除，Ctrl / ⌘ + Z 撤销，Ctrl / ⌘ + Shift + Z 重做。Esc 返回，空格暂停。']
   ];
   modal('help','操作说明',()=>content.map(([title,text],i)=>`<details ${i===1?'open':''}><summary>${title}</summary><p>${text}</p></details>`).join(''),{back});
