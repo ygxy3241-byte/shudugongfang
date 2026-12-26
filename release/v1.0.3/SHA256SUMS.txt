@@ -1,0 +1,3 @@
+72f4a5475815de35e4d09e2d86793dda9729cb362dfc41abc914dc1451c8a09e  Sudoku-1.0.3.apk
+7f4762f3c319d0b2adf5274a5746f7194a4c6c78594f867c38bfea8aca1a5cf4  Sudoku-1.0.3.html
+76b95af98e2868cb37cae9ee3a53330cd454c25bb2ef4f63e0bba71fdaeb1557  Sudoku-1.0.3-Windows-Test.zip
