@@ -19,7 +19,7 @@ internal static class Program
         using var mutex = new Mutex(true, "Local\\SudokuWorkshop.Windows.Test", out bool first);
         if (!first && smoke == null)
         {
-            MessageBox.Show("数独工坊测试版已运行。", "数独工坊");
+            MessageBox.Show("数独测试版已运行。", "数独");
             return 2;
         }
         using var form = new Workshop(smoke);
@@ -43,7 +43,8 @@ internal sealed class Workshop : Form
         dataRoot = report == null
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SudokuWorkshop", "WindowsTest")
             : Path.Combine(Path.GetTempPath(), "SudokuWorkshop-Smoke-" + Guid.NewGuid().ToString("N"));
-        Text = "数独工坊（Windows 测试版）";
+        Text = "数独";
+        Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         MinimumSize = new Size(420, 500);
         ClientSize = new Size(1140, 820);
         StartPosition = FormStartPosition.CenterScreen;
@@ -92,7 +93,7 @@ internal sealed class Workshop : Form
                     if (e.IsUserInitiated && uri?.Scheme == "https")
                     {
                         try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
-                        catch (Exception) { MessageBox.Show("无法打开链接，请手动复制链接到浏览器。", "数独工坊"); }
+                        catch (Exception) { MessageBox.Show("无法打开链接，请手动复制链接到浏览器。", "数独"); }
                     }
                 }
             };
@@ -137,8 +138,8 @@ internal sealed class Workshop : Form
             if (smokeReport != null)
                 File.WriteAllText(smokeReport, "FAIL: " + ex);
             else
-                MessageBox.Show("数独工坊无法启动。请确认已安装 Microsoft Edge WebView2 Runtime，再重新打开程序。\n\n" +
-                    ex.Message, "数独工坊", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("数独无法启动。请确认已安装 Microsoft Edge WebView2 Runtime，再重新打开程序。\n\n" +
+                    ex.Message, "数独", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
     }

@@ -14,7 +14,8 @@ const scripts=[
   'const trails='+get('trails.json')+',packs='+get('focus.json')+',bank='+get('bank.json')+',examples='+get('examples.json')+';',
   join(['game.js','drawing.js','render.js','menus.js','practice.js','study.js','tutor.js','reader.js','input.js'])
 ].join('\n');
-const html=get('shell.html').replace('<!--STYLE-->',()=>get('style.css')).replace('<!--SCRIPTS-->',()=>scripts);
+const appIcon='data:image/svg+xml;base64,'+Buffer.from(get('logo.svg')).toString('base64');
+const html=get('shell.html').replace('<!--STYLE-->',()=>get('style.css')).replace('<!--SCRIPTS-->',()=>scripts).replaceAll('<!--APP_ICON-->',appIcon);
 if(/<\/script|require\(|module\.exports/i.test(scripts))throw Error('Unexpected HTML or module import in bundle');
 new Function(scripts);
 fs.mkdirSync('public',{recursive:true});

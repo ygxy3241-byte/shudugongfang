@@ -70,6 +70,6 @@ const Art = (()=>{
   function icon(i,size=22,weight=1.8){
     return `<svg viewBox="0 0 24 24" class="icon i-${i}" aria-hidden="true" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">${paths[i]||''}</svg>`;
   }
-  const logo=`<svg class="brand-mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="var(--blue)"/><g fill="#fff"><rect x="6.5" y="6.5" width="6" height="6" rx="1.3"/><rect x="15" y="6.5" width="6" height="6" rx="1.3" opacity=".55"/><rect x="23.5" y="6.5" width="6" height="6" rx="1.3"/><rect x="6.5" y="15" width="6" height="6" rx="1.3" opacity=".55"/><rect x="15" y="15" width="6" height="6" rx="1.3"/><rect x="23.5" y="15" width="6" height="6" rx="1.3" opacity=".55"/><rect x="6.5" y="23.5" width="6" height="6" rx="1.3"/><rect x="15" y="23.5" width="6" height="6" rx="1.3" opacity=".55"/><rect x="23.5" y="23.5" width="6" height="6" rx="1.3"/></g></svg>`;
+  const logo='<img class="brand-mark" width="36" height="36" alt="" src="<!--APP_ICON-->">';
   return {icon,logo};
 })();

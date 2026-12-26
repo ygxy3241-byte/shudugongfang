@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
     if(pending!=null||isFinishing())return;
     try{
      pending=android.util.Base64.decode(encoded,0);
-     startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE,"数独工坊."+ext),2);
+     startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE,"数独."+ext),2);
     }catch(Exception e){pending=null;notice("无法创建文件");}
    });
   }

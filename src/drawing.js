@@ -7,6 +7,13 @@ const colors=[
   ['#8254d9','#e6d8ff','#6330a1'],['#dd455c','#ffd5dd','#ab223d'],['#1787a4','#bdeaf4','#03667b'],
   ['#bd489b','#f8cdeb','#942774'],['#788f20','#e8efac','#53610c'],['#ab6338','#ead4c6','#813d1b']
 ];
+// Smaller candidate tiles need stronger contrast than full-size digits.
+// Each row matches a number in the highlight strip: day fill, day ink, night fill.
+const candidateColors=[
+  ['#9dceff','#093a79','#3e6eb2'],['#ffcd83','#693500','#99651e'],['#81e1bd','#064d37','#1e7d64'],
+  ['#cdb5ff','#49247e','#785bb6'],['#ffacbb','#791a32','#b04d64'],['#89dbea','#064759','#257884'],
+  ['#f2a8dc','#6c1953','#a04e8c'],['#d6e77b','#374608','#647721'],['#e4b899','#5f3016','#935f40']
+];
 const lineTypes={free:'自由笔',line:'实线',dash:'虚线',arrow:'实线箭头',dashed:'虚线箭头',circle:'椭圆',square:'矩形'};
 const strokeWidths=[.025,.043,.067];
 const xy=(i,d,tab=t)=>({x:tab.col[i]+(d?(d-1)%3/3+1/6:.5),y:tab.row[i]+(d?(Math.floor((d-1)/3)+.5)/tab.h:.5),i,d});

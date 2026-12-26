@@ -17,7 +17,7 @@ function styleTheme(){
 function topNav(){
   const nav=[['hub','练习场','puzzle'],['daily','每日挑战','calendar'],['levels','闯关','flag'],['study','技巧库','book']];
   const match={daily:1,level:2,rank:2,six:2}[g.info.mode]||0;
-  $('#top').innerHTML=ib('hub','返回练习场','left','mobile')+act('hub','数独工坊',logo+'<span>数独工坊</span>','brand')+
+  $('#top').innerHTML=ib('hub','返回练习场','left','mobile')+act('hub','数独',logo+'<span>数独</span>','brand')+
    '<nav aria-label="主导航">'+nav.map(([action,label,img],i)=>act(action,label,icon(img,19)+label,active(match===i))).join('')+'</nav>'+
     '<div class="top-tools">'+ib('stats','数据统计','stats','desktop',22)+ib('theme','主题配色','palette')+ib('settings','设置','gear')+'</div>';
 }
@@ -51,9 +51,12 @@ function render(){
   drawLayer();renderTools();renderLights(overlapCount);renderActions();
   const seq=$('.chain-seq');if(seq)seq.scrollLeft=seq.scrollWidth;
 }
-function litStyle(d){
-  const a=colors[d-1],night=prefs.theme==='night';
-  return '--lit:'+(night?a[0]+'77':a[1])+';--tone:'+(night?'#fff':a[2])+';';
+function litStyle(d,candidate=false){
+  const night=prefs.theme==='night';
+  const [accent,light,ink]=colors[d-1];
+  const [tile,text,darkTile]=candidateColors[d-1];
+  const bg=candidate?(night?darkTile:tile):(night?accent+'77':light);
+  return '--lit:'+bg+';--tone:'+(night?'#fff':candidate?text:ink)+';';
 }
 // Drawing and hit testing must use the candidates visible on the board.
 // The solver continues to use the full legal set regardless of handwritten notes.
@@ -136,7 +139,7 @@ function renderCells(){
       for(const v of digits[mask]){
         const id=idOf(i,v), isLit=hi&bit(v),match=!view&&target===v&&(noting||chain||prefs.same);
         let cl='cand',css='grid-area:'+(Math.floor((v-1)/3)+1)+' / '+((v-1)%3+1)+';';
-        if(isLit){cl+=' lit';css+=litStyle(v)}
+        if(isLit){cl+=' lit';css+=litStyle(v,true)}
         else if(match)cl+=' single-lit';
         if(!view&&Object.hasOwn(g.paints,id)){
           const color=g.paints[id];cl+=' paint';css+='--paint:'+fills[color]+';--paint-ink:'+([3,4,5,7].includes(color)?'#192535':'#fff')+';';
@@ -231,10 +234,14 @@ function chainControls(){
 function fillingControls(){
   const top=tool('undo','撤销','undo',false,disabled(!undo.length))+tool('erase','擦除','eraser')+
     tool('notes','候选','noteAuto',g.auto,pressed(g.auto),'候选')+tool('pencil','笔记','pencil',g.pencil,pressed(g.pencil))+tool('hint','提示','bulb');
+  // Mirror the notes already on screen, even when only some have been written.
+  const showNotes=g.pencil&&!g.quick&&!g.quickDigit&&!blocked()&&g.selected>=0&&!g.board[g.selected];
+  const noteMask=showNotes?visibleCandidates[g.selected]:0;
   const keys=t.nums.map(d=>{
     const left=t.n-g.board.filter(v=>v===d).length;
     const label=d+(prefs.remaining?`<span class="remain">${Math.max(0,left)}</span>`:'');
-    return act('digit:'+d,(g.pencil?'笔记 ':'输入 ')+d,label,'key'+active(g.quickDigit===d)+(left<=0?' done':''),pressed(g.quickDigit===d));
+    const on=noteMask?!!(noteMask&bit(d)):g.quickDigit===d;
+    return act('digit:'+d,(g.pencil?'笔记 ':'输入 ')+d,label,'key'+active(on)+(left<=0?' done':''),pressed(on));
   }).join('');
   const pos=g.selected>=0?t.coord(g.selected):'';
   const guide=g.quickDigit?'已选 '+g.quickDigit+'，'+(g.quick?'可连续点格':'请点空格'):
@@ -245,7 +252,7 @@ function fillingControls(){
     '<h2 class="card-title">'+icon('keypad',18)+'填数</h2>';
   return `<div class="toolbar">${top}</div><div class="entry-block">
     <div class="entry-caption">${caption}<span aria-live="polite">${guide}</span></div>
-    <div class="keys" role="group" aria-label="${g.pencil?'候选笔记':'填入数字'}">${keys}</div></div>
+    <div class="keys${noteMask?' has-notes':''}" role="group" aria-label="${g.pencil?'候选笔记':'填入数字'}">${keys}</div></div>
   <div class="fill-foot desktop">${smallBtn('redo','重做','redo','',disabled(!redo.length))}${smallBtn('wand','魔棒','wand')}${smallBtn('quick','快捷输入','quick',active(g.quick),pressed(g.quick))}</div>`;
 }
 function reviewControls(){

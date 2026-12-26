@@ -7,7 +7,7 @@ if [[ ${TEST_APK:-0} == 1 ]]; then
   output=$PWD/Sudoku-Workshop-Test.apk
 else
   SDK=$PWD/scratch/sdk
-  output=$PWD/Sudoku-Workshop.apk
+  output=$PWD/Sudoku.apk
 fi
 T=${BUILD_TOOLS:-${ANDROID_HOME}/build-tools/35.0.0}
 J=${ANDROID_JAR:-${ANDROID_HOME}/platforms/android-35/android.jar}
@@ -16,9 +16,8 @@ manifest="$PWD/android/AndroidManifest.xml"
 if [[ ${TEST_APK:-0} == 1 ]]; then
   sed -e 's/package="cn.sudoku.workshop.offline"/package="cn.sudoku.workshop.offline.test"/' \
       -e 's/android:name=".MainActivity"/android:name="cn.sudoku.workshop.offline.MainActivity"/' \
-      -e 's/android:label="数独工坊"/android:label="数独工坊（测试版）"/' \
-      -e 's/android:versionName="1.0"/android:versionName="1.0.1-test.1"/' \
-      -e 's/android:versionCode="1"/android:versionCode="2"/' "$manifest" > "$SDK/AndroidManifest.xml"
+      -e 's/android:label="数独"/android:label="数独（测试版）"/' \
+      -e 's/android:versionName="\([^"]*\)"/android:versionName="\1-test.1"/' "$manifest" > "$SDK/AndroidManifest.xml"
   manifest="$SDK/AndroidManifest.xml"
 fi
 node build.js

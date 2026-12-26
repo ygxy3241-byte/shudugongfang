@@ -1,4 +1,4 @@
-# 数独工坊：题目来源与许可
+# 数独：题目来源与许可
 
 ## Gordon Royle 的 17-clue collection · CC BY 2.5
 

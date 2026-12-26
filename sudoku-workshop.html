@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="可离线使用的数独练习工作台。支持候选数多色高亮、链式推理、画图、智能提示、技巧练习和自定义题目。">
-<title>数独工坊 · 数独练习与推理</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' rx='8' fill='%23256cdd'/%3E%3Cpath fill='white' d='M6 6h6v6H6zM20 6h6v6h-6zM13 13h6v6h-6zM6 20h6v6H6zM20 20h6v6h-6z'/%3E%3C/svg%3E">
+<title>数独</title>
+<meta name="application-name" content="数独">
+<meta name="apple-mobile-web-app-title" content="数独">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4IiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ib2NlYW4iIHgxPSIwIiB5MT0iMCIgeDI9Ii44IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzMyOERGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE0NDRCNCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iMTA4IiBoZWlnaHQ9IjEwOCIgcng9IjI0IiBmaWxsPSJ1cmwoI29jZWFuKSIvPgo8cGF0aCBmaWxsPSIjMEU0MDlEIiBkPSJNMTkuOCAxNi42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNDYuOCAxNi42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNzMuOCAxNi42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNMTkuOCA0My42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNDYuOCA0My42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNzMuOCA0My42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNMTkuOCA3MC42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNDYuOCA3MC42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNzMuOCA3MC42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiIvPgo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMTkuOCAxNWgxNC40cTQuOCAwIDQuOCA0Ljh2MTQuNHEwIDQuOCAtNC44IDQuOGgtMTQuNHEtNC44IDAgLTQuOCAtNC44di0xNC40cTAgLTQuOCA0LjggLTQuOFogTTczLjggNjloMTQuNHE0LjggMCA0LjggNC44djE0LjRxMCA0LjggLTQuOCA0LjhoLTE0LjRxLTQuOCAwIC00LjggLTQuOHYtMTQuNHEwIC00LjggNC44IC00LjhaIi8+CjxwYXRoIGZpbGw9IiNFMUYxRkYiIGQ9Ik00Ni44IDE1aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNzMuOCAxNWgxNC40cTQuOCAwIDQuOCA0Ljh2MTQuNHEwIDQuOCAtNC44IDQuOGgtMTQuNHEtNC44IDAgLTQuOCAtNC44di0xNC40cTAgLTQuOCA0LjggLTQuOFogTTE5LjggNDJoMTQuNHE0LjggMCA0LjggNC44djE0LjRxMCA0LjggLTQuOCA0LjhoLTE0LjRxLTQuOCAwIC00LjggLTQuOHYtMTQuNHEwIC00LjggNC44IC00LjhaIE03My44IDQyaDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNMTkuOCA2OWgxNC40cTQuOCAwIDQuOCA0Ljh2MTQuNHEwIDQuOCAtNC44IDQuOGgtMTQuNHEtNC44IDAgLTQuOCAtNC44di0xNC40cTAgLTQuOCA0LjggLTQuOFogTTQ2LjggNjloMTQuNHE0LjggMCA0LjggNC44djE0LjRxMCA0LjggLTQuOCA0LjhoLTE0LjRxLTQuOCAwIC00LjggLTQuOHYtMTQuNHEwIC00LjggNC44IC00LjhaIi8+CjxwYXRoIGZpbGw9IiNGRkNGNTgiIGQ9Ik00Ni44IDQyaDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiIvPgo8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMxNjRCOUYiIHN0cm9rZS13aWR0aD0iMy41NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBkPSJNMjMuNSAyMy4zTDI3LjkgMjAuMlYzMy43IE03Ni45IDg2LjlDODIuMiA4OS4yIDg1LjYgODQgODUuNiA3OC43Qzg1LjYgNzIuMSA3Ni40IDcyLjMgNzYuNCA3OC42Qzc2LjQgODQuMSA4NC4xIDg0LjIgODUuNSA3OS45Ii8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE1M0E3OCIgc3Ryb2tlLXdpZHRoPSIzLjU1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik01OCA0Ny41SDUwLjVMNDkuOSA1My44QzUzLjEgNTEuNiA1OC43IDUyLjIgNTguNyA1Ni42QzU4LjcgNjEuNSA1MiA2Mi4zIDQ5LjUgNTkuMiIvPgo8L3N2Zz4K">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -78,8 +80,12 @@ nav button.active::after{content:"";position:absolute;inset:auto 0 -1px;height:3
 .cell .lit{color:var(--tone);font-weight:600}
 .cell .digit.lit::before{inset:9%;border-radius:17%}
 .cell .digit.lit{font-weight:500}
-.cell .cand.single-lit::before{content:"";display:block;position:absolute;pointer-events:none;background:var(--selected);border-radius:12%;inset:3%}
-.cell .cand.single-lit{color:var(--digit);font-weight:500}
+:root{--match-bg:#a6d2ff;--match-ink:#103e75}
+:root[data-theme=leaf]{--match-bg:#afe39c;--match-ink:#194628}
+:root[data-theme=blue]{--match-bg:#92caff;--match-ink:#113c70}
+:root[data-theme=night]{--match-bg:#4071af;--match-ink:#fff}
+.cell .cand.single-lit::before{content:"";display:block;position:absolute;pointer-events:none;background:var(--match-bg);border-radius:21%;inset:3%}
+.cell .cand.single-lit{color:var(--match-ink);font-weight:600}
 .cell .paint::after,.cell .chain-mark::after,.cell .evidence::after,.cell .ring::after{inset:2%;border-radius:50%;background:var(--paint);aspect-ratio:1;margin:auto}
 .cell .cand.paint,.cell .cand.chain-mark,.cell .cand.evidence{color:var(--paint-ink,#fff);font-weight:550}
 .cell .cand.lit.paint::before,.cell .cand.lit.chain-mark::before,.cell .cand.lit.evidence::before{inset:0}
@@ -89,8 +95,8 @@ nav button.active::after{content:"";position:absolute;inset:auto 0 -1px;height:3
 .cell .cand.cut::after{content:"";position:absolute;inset:44% 0 auto;height:1.5px;transform:rotate(-47deg);background:var(--bad);z-index:3}
 .cell .cand.soft-cand{opacity:.27}
 .cell .cand.manual-off{color:var(--bad)}
-.cell.color-dark .cand:not(.lit,.paint,.chain-mark,.evidence),.cell.color-dark .digit:not(.lit){color:white}
-.cell.color-light .cand:not(.lit,.paint,.chain-mark,.evidence),.cell.color-light .digit:not(.lit){color:#152137}
+.cell.color-dark .cand:not(.lit,.single-lit,.paint,.chain-mark,.evidence),.cell.color-dark .digit:not(.lit){color:white}
+.cell.color-light .cand:not(.lit,.single-lit,.paint,.chain-mark,.evidence),.cell.color-light .digit:not(.lit){color:#152137}
 [data-mode=line] .cell{cursor:crosshair}
 #shade{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--paper);border:2px solid var(--grid);gap:16px;color:var(--mid)}
 #shade .pause-clock{font:500 42px var(--numbers);color:var(--ink)}
@@ -262,8 +268,7 @@ select{border:1px solid var(--line);border-radius:8px;background:var(--paper);pa
 @media(max-width:600px){
   :root{--available:min(95.2vw,max(90vw,calc(100dvh - 378px)));--header:54px;--axis:2.4vw;--note:#242f40;--fine:#adb3bb}
   :root[data-theme=night]{--note:#d6e3fb;--fine:#516072}
-  .cell .cand{font-weight:400}.cell .cand.lit{font-weight:600}
-  .cell .cand.lit:before{inset:1.5%}
+  .cell .cand.lit::before,.cell .cand.single-lit::before{inset:1.5%}
   #rows{letter-spacing:-.05em}#play{padding-top:clamp(5px,calc((100dvh - var(--header) - var(--board) - 374px) * .44),150px)}
   #app{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 }
@@ -606,6 +611,8 @@ kbd{font:13px ui-monospace,monospace;padding:2px 6px;background:var(--sub);borde
 .entry-caption>span{color:var(--mid);font-size:14px}
 .exit-pencil{color:var(--blue);background:var(--soft);font-weight:550;font-size:14px;min-height:24px;padding:1px 7px;gap:5px;border-radius:6px}
 .key{background:var(--soft);font-weight:550}
+.keys.has-notes .key:not(.active){background:var(--sub);color:var(--muted);font-weight:450}
+.keys.has-notes .key.active{opacity:1;font-weight:650}
 #actions.spaced .tool[data-act=fill]{background:var(--btn);color:white;flex-direction:row;align-self:center;gap:7px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:550}
 @media(max-width:900px), (max-width:1100px) and (orientation:portrait){
   .entry-block{flex:0 0 auto;gap:8px;border-top:1px solid var(--line);padding-top:9px}
@@ -872,7 +879,7 @@ html[data-theme="night"] .truth-no{color:#ffbf56}
 <div id="lens" hidden></div>
 <input type="file" accept="image/*" id="photoFile" hidden>
 <input type="file" accept=".json,application/json" id="dataFile" hidden>
-<noscript>请用支持 JavaScript 的浏览器打开数独工坊。</noscript>
+<noscript>请用支持 JavaScript 的浏览器打开数独。</noscript>
 <script>
 (() => {
 'use strict';
@@ -2762,7 +2769,7 @@ const Art = (()=>{
   function icon(i,size=22,weight=1.8){
     return `<svg viewBox="0 0 24 24" class="icon i-${i}" aria-hidden="true" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">${paths[i]||''}</svg>`;
   }
-  const logo=`<svg class="brand-mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="var(--blue)"/><g fill="#fff"><rect x="6.5" y="6.5" width="6" height="6" rx="1.3"/><rect x="15" y="6.5" width="6" height="6" rx="1.3" opacity=".55"/><rect x="23.5" y="6.5" width="6" height="6" rx="1.3"/><rect x="6.5" y="15" width="6" height="6" rx="1.3" opacity=".55"/><rect x="15" y="15" width="6" height="6" rx="1.3"/><rect x="23.5" y="15" width="6" height="6" rx="1.3" opacity=".55"/><rect x="6.5" y="23.5" width="6" height="6" rx="1.3"/><rect x="15" y="23.5" width="6" height="6" rx="1.3" opacity=".55"/><rect x="23.5" y="23.5" width="6" height="6" rx="1.3"/></g></svg>`;
+  const logo='<img class="brand-mark" width="36" height="36" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4IiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0ib2NlYW4iIHgxPSIwIiB5MT0iMCIgeDI9Ii44IiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzMyOERGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzE0NDRCNCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPgo8cmVjdCB3aWR0aD0iMTA4IiBoZWlnaHQ9IjEwOCIgcng9IjI0IiBmaWxsPSJ1cmwoI29jZWFuKSIvPgo8cGF0aCBmaWxsPSIjMEU0MDlEIiBkPSJNMTkuOCAxNi42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNDYuOCAxNi42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNzMuOCAxNi42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNMTkuOCA0My42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNDYuOCA0My42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNzMuOCA0My42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNMTkuOCA3MC42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNDYuOCA3MC42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNzMuOCA3MC42aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiIvPgo8cGF0aCBmaWxsPSIjRkZGRkZGIiBkPSJNMTkuOCAxNWgxNC40cTQuOCAwIDQuOCA0Ljh2MTQuNHEwIDQuOCAtNC44IDQuOGgtMTQuNHEtNC44IDAgLTQuOCAtNC44di0xNC40cTAgLTQuOCA0LjggLTQuOFogTTczLjggNjloMTQuNHE0LjggMCA0LjggNC44djE0LjRxMCA0LjggLTQuOCA0LjhoLTE0LjRxLTQuOCAwIC00LjggLTQuOHYtMTQuNHEwIC00LjggNC44IC00LjhaIi8+CjxwYXRoIGZpbGw9IiNFMUYxRkYiIGQ9Ik00Ni44IDE1aDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNNzMuOCAxNWgxNC40cTQuOCAwIDQuOCA0Ljh2MTQuNHEwIDQuOCAtNC44IDQuOGgtMTQuNHEtNC44IDAgLTQuOCAtNC44di0xNC40cTAgLTQuOCA0LjggLTQuOFogTTE5LjggNDJoMTQuNHE0LjggMCA0LjggNC44djE0LjRxMCA0LjggLTQuOCA0LjhoLTE0LjRxLTQuOCAwIC00LjggLTQuOHYtMTQuNHEwIC00LjggNC44IC00LjhaIE03My44IDQyaDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiBNMTkuOCA2OWgxNC40cTQuOCAwIDQuOCA0Ljh2MTQuNHEwIDQuOCAtNC44IDQuOGgtMTQuNHEtNC44IDAgLTQuOCAtNC44di0xNC40cTAgLTQuOCA0LjggLTQuOFogTTQ2LjggNjloMTQuNHE0LjggMCA0LjggNC44djE0LjRxMCA0LjggLTQuOCA0LjhoLTE0LjRxLTQuOCAwIC00LjggLTQuOHYtMTQuNHEwIC00LjggNC44IC00LjhaIi8+CjxwYXRoIGZpbGw9IiNGRkNGNTgiIGQ9Ik00Ni44IDQyaDE0LjRxNC44IDAgNC44IDQuOHYxNC40cTAgNC44IC00LjggNC44aC0xNC40cS00LjggMCAtNC44IC00Ljh2LTE0LjRxMCAtNC44IDQuOCAtNC44WiIvPgo8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiMxNjRCOUYiIHN0cm9rZS13aWR0aD0iMy41NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBkPSJNMjMuNSAyMy4zTDI3LjkgMjAuMlYzMy43IE03Ni45IDg2LjlDODIuMiA4OS4yIDg1LjYgODQgODUuNiA3OC43Qzg1LjYgNzIuMSA3Ni40IDcyLjMgNzYuNCA3OC42Qzc2LjQgODQuMSA4NC4xIDg0LjIgODUuNSA3OS45Ii8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE1M0E3OCIgc3Ryb2tlLXdpZHRoPSIzLjU1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik01OCA0Ny41SDUwLjVMNDkuOSA1My44QzUzLjEgNTEuNiA1OC43IDUyLjIgNTguNyA1Ni42QzU4LjcgNjEuNSA1MiA2Mi4zIDQ5LjUgNTkuMiIvPgo8L3N2Zz4K">';
   return {icon,logo};
 })();
 
@@ -3149,6 +3156,13 @@ const colors=[
   ['#8254d9','#e6d8ff','#6330a1'],['#dd455c','#ffd5dd','#ab223d'],['#1787a4','#bdeaf4','#03667b'],
   ['#bd489b','#f8cdeb','#942774'],['#788f20','#e8efac','#53610c'],['#ab6338','#ead4c6','#813d1b']
 ];
+// Smaller candidate tiles need stronger contrast than full-size digits.
+// Each row matches a number in the highlight strip: day fill, day ink, night fill.
+const candidateColors=[
+  ['#9dceff','#093a79','#3e6eb2'],['#ffcd83','#693500','#99651e'],['#81e1bd','#064d37','#1e7d64'],
+  ['#cdb5ff','#49247e','#785bb6'],['#ffacbb','#791a32','#b04d64'],['#89dbea','#064759','#257884'],
+  ['#f2a8dc','#6c1953','#a04e8c'],['#d6e77b','#374608','#647721'],['#e4b899','#5f3016','#935f40']
+];
 const lineTypes={free:'自由笔',line:'实线',dash:'虚线',arrow:'实线箭头',dashed:'虚线箭头',circle:'椭圆',square:'矩形'};
 const strokeWidths=[.025,.043,.067];
 const xy=(i,d,tab=t)=>({x:tab.col[i]+(d?(d-1)%3/3+1/6:.5),y:tab.row[i]+(d?(Math.floor((d-1)/3)+.5)/tab.h:.5),i,d});
@@ -3458,7 +3472,7 @@ function styleTheme(){
 function topNav(){
   const nav=[['hub','练习场','puzzle'],['daily','每日挑战','calendar'],['levels','闯关','flag'],['study','技巧库','book']];
   const match={daily:1,level:2,rank:2,six:2}[g.info.mode]||0;
-  $('#top').innerHTML=ib('hub','返回练习场','left','mobile')+act('hub','数独工坊',logo+'<span>数独工坊</span>','brand')+
+  $('#top').innerHTML=ib('hub','返回练习场','left','mobile')+act('hub','数独',logo+'<span>数独</span>','brand')+
    '<nav aria-label="主导航">'+nav.map(([action,label,img],i)=>act(action,label,icon(img,19)+label,active(match===i))).join('')+'</nav>'+
     '<div class="top-tools">'+ib('stats','数据统计','stats','desktop',22)+ib('theme','主题配色','palette')+ib('settings','设置','gear')+'</div>';
 }
@@ -3492,9 +3506,12 @@ function render(){
   drawLayer();renderTools();renderLights(overlapCount);renderActions();
   const seq=$('.chain-seq');if(seq)seq.scrollLeft=seq.scrollWidth;
 }
-function litStyle(d){
-  const a=colors[d-1],night=prefs.theme==='night';
-  return '--lit:'+(night?a[0]+'77':a[1])+';--tone:'+(night?'#fff':a[2])+';';
+function litStyle(d,candidate=false){
+  const night=prefs.theme==='night';
+  const [accent,light,ink]=colors[d-1];
+  const [tile,text,darkTile]=candidateColors[d-1];
+  const bg=candidate?(night?darkTile:tile):(night?accent+'77':light);
+  return '--lit:'+bg+';--tone:'+(night?'#fff':candidate?text:ink)+';';
 }
 // Drawing and hit testing must use the candidates visible on the board.
 // The solver continues to use the full legal set regardless of handwritten notes.
@@ -3577,7 +3594,7 @@ function renderCells(){
       for(const v of digits[mask]){
         const id=idOf(i,v), isLit=hi&bit(v),match=!view&&target===v&&(noting||chain||prefs.same);
         let cl='cand',css='grid-area:'+(Math.floor((v-1)/3)+1)+' / '+((v-1)%3+1)+';';
-        if(isLit){cl+=' lit';css+=litStyle(v)}
+        if(isLit){cl+=' lit';css+=litStyle(v,true)}
         else if(match)cl+=' single-lit';
         if(!view&&Object.hasOwn(g.paints,id)){
           const color=g.paints[id];cl+=' paint';css+='--paint:'+fills[color]+';--paint-ink:'+([3,4,5,7].includes(color)?'#192535':'#fff')+';';
@@ -3672,10 +3689,14 @@ function chainControls(){
 function fillingControls(){
   const top=tool('undo','撤销','undo',false,disabled(!undo.length))+tool('erase','擦除','eraser')+
     tool('notes','候选','noteAuto',g.auto,pressed(g.auto),'候选')+tool('pencil','笔记','pencil',g.pencil,pressed(g.pencil))+tool('hint','提示','bulb');
+  // Mirror the notes already on screen, even when only some have been written.
+  const showNotes=g.pencil&&!g.quick&&!g.quickDigit&&!blocked()&&g.selected>=0&&!g.board[g.selected];
+  const noteMask=showNotes?visibleCandidates[g.selected]:0;
   const keys=t.nums.map(d=>{
     const left=t.n-g.board.filter(v=>v===d).length;
     const label=d+(prefs.remaining?`<span class="remain">${Math.max(0,left)}</span>`:'');
-    return act('digit:'+d,(g.pencil?'笔记 ':'输入 ')+d,label,'key'+active(g.quickDigit===d)+(left<=0?' done':''),pressed(g.quickDigit===d));
+    const on=noteMask?!!(noteMask&bit(d)):g.quickDigit===d;
+    return act('digit:'+d,(g.pencil?'笔记 ':'输入 ')+d,label,'key'+active(on)+(left<=0?' done':''),pressed(on));
   }).join('');
   const pos=g.selected>=0?t.coord(g.selected):'';
   const guide=g.quickDigit?'已选 '+g.quickDigit+'，'+(g.quick?'可连续点格':'请点空格'):
@@ -3686,7 +3707,7 @@ function fillingControls(){
     '<h2 class="card-title">'+icon('keypad',18)+'填数</h2>';
   return `<div class="toolbar">${top}</div><div class="entry-block">
     <div class="entry-caption">${caption}<span aria-live="polite">${guide}</span></div>
-    <div class="keys" role="group" aria-label="${g.pencil?'候选笔记':'填入数字'}">${keys}</div></div>
+    <div class="keys${noteMask?' has-notes':''}" role="group" aria-label="${g.pencil?'候选笔记':'填入数字'}">${keys}</div></div>
   <div class="fill-foot desktop">${smallBtn('redo','重做','redo','',disabled(!redo.length))}${smallBtn('wand','魔棒','wand')}${smallBtn('quick','快捷输入','quick',active(g.quick),pressed(g.quick))}</div>`;
 }
 function reviewControls(){
@@ -4045,7 +4066,7 @@ async function exportBoard(){
   const layer=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${q} ${q}" width="${w}" height="${w}">${$('#marks').innerHTML}${gridRules()}</svg>`.replace(/var\((--[\w-]+)\)/g,(_,k)=>color(k));
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(layer);
   try{await img.decode();ctx.drawImage(img,0,0,board.width,board.width);
-    canvas.toBlob(blob=>{if(blob)download(blob,'数独工坊-'+dayKey()+'.png');else message('无法保存图片')},'image/png');
+    canvas.toBlob(blob=>{if(blob)download(blob,'数独-'+dayKey()+'.png');else message('无法保存图片')},'image/png');
   }catch{message('此浏览器暂不支持保存盘面图')}
 }
 function shareGame(back=null){
@@ -4065,7 +4086,7 @@ function offlineCopy(){
 function backup(back=null){
   modal('backup','本地数据与备份',()=>`<p class="prose">题目、绘图和进度保存在当前浏览器。换设备或清理浏览器数据前，可以导出为 JSON 文件。</p>
     <div class="hero-stat">${metric('已完成',Object.keys(meta.done).length)+metric('收藏',meta.stars.length)+metric('已学技巧',meta.learned.length)}</div>
-    ${callBtn(()=>{storage.save();download(new Blob([JSON.stringify({v:2,prefs,meta,game:g})],{type:'application/json'}),'数独工坊-'+dayKey()+'.json')},'导出当前进度','download','primary wide')}
+    ${callBtn(()=>{storage.save();download(new Blob([JSON.stringify({v:2,prefs,meta,game:g})],{type:'application/json'}),'数独-'+dayKey()+'.json')},'导出当前进度','download','primary wide')}
     ${callBtn(()=>$('#dataFile').click(),'从备份恢复','upload','wide')}
     <p class="dim sm">导入前会检查文件格式并请你确认。</p>
     <div class="section-rule"></div>

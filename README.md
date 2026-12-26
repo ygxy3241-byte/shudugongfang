@@ -1,4 +1,8 @@
-# 数独工坊
+# <img src="src/logo.svg" width="42" height="42" alt=""> 数独
+
+**[下载数独 1.0.3](https://github.com/ygxy3241-byte/shudugongfang/releases/tag/v1.0.3)**　适用于 Android 8.0 及以上版本，也提供离线网页版。此前安装「数独工坊（测试版）」的用户，请先在设置中导出进度，再在正式版中导入。
+
+《数独工坊》现更名为《数独》，换用新的九宫格图标。本次更新优化了[候选数高亮](previews/candidate-comparison.png)，并让[笔记键盘](previews/note-keypad.png)跟随选中的格子显示已有候选数。
 
 直接用浏览器打开 `sudoku-workshop.html`。题库、求解器、画图工具和中文说明都内嵌在一个文件中，游戏本身无需安装、联网或注册。推荐使用近期版本的 Chrome、Edge 或 Safari。手机如只显示静态预览，可用浏览器打开在线预览，或选用能运行 JavaScript 的浏览器打开文件。
 
@@ -67,6 +71,7 @@
 ## 填数与辅助
 
 - 既可以先点格子再选数字，也可以先选数字再点空格。开启「快捷输入」可连续填入同一个数。填数界面的「笔记」会改动候选，画图界面的「笔记」只上色。画图后，手机点「返回填数」，桌面点「填数」。
+- 关闭「快捷输入」并开启「笔记」后，选中有候选数的格子，填数键盘只亮起格内已有的数字。例如，格内写有 1、2、3 时，点亮着的 2 可以删去它，点灰色的 5 可以补上合法的 5。选中没有笔记的格子时，键盘恢复普通显示。
 - 「候选」可以切换自动和手写，一键补全或清空。多选高亮不会补写候选，「同格」只统计盘面上已经显示的候选。提示与找链依据合法候选和明确删数，漏写的数字仍参与判断。
 - 新开局、重开本题和进入下一题默认不标候选。继续旧局会保留手写笔记和这一局的候选模式。要让以后的新题都自动显示候选，可以打开「设置 → 新题自动标记候选数」。
 - 在新开的参考题中选中 1 和 2。[没有笔记时](previews/no-notes.png)只亮 5 个大数字，「同格」为 0。[只写了部分笔记时](previews/handwritten.png)，B7 写了 1、2，I7 写了 2、6，高亮只给这 4 个候选中的 1 和两个 2 上色，「同格」只框出 B7。切到画图仍保留手写笔记范围。
@@ -138,6 +143,6 @@ node test/download.js
 
 原创代码采用 [MIT 许可证](LICENSE)，允许免费使用、修改和商用，分发时请保留版权和许可声明。第三方题面数据沿用各自授权，不能将整个应用的所有数据统称为 MIT。
 
-在 Linux 下准备 Node.js 20、JDK 17、Python 3、OpenSSL、zip 和 Android SDK。设置 ANDROID_HOME，安装 platforms;android-35 和 build-tools;35.0.0 后运行 `bash android/build.sh`。输出 Sudoku-Workshop.apk，支持 Android 8.0 及以上版本。第一次构建会在 scratch/sdk 下生成签名文件 workshop.p12 和密码文件 pass，请私下备份，切勿提交。不同签名无法直接覆盖安装，请先导出进度。
+在 Linux 下准备 Node.js 20、JDK 17、Python 3、OpenSSL、zip 和 Android SDK。设置 ANDROID_HOME，安装 platforms;android-35 和 build-tools;35.0.0 后运行 `bash android/build.sh`。输出 Sudoku.apk，支持 Android 8.0 及以上版本。第一次构建会在 scratch/sdk 下生成签名文件 workshop.p12 和密码文件 pass，请私下备份，切勿提交。不同签名无法直接覆盖安装，请先导出进度。
 
 本地运行 `TEST_APK=1 bash android/build.sh` 可构建独立测试版 `Sudoku-Workshop-Test.apk`。测试包名为 `cn.sudoku.workshop.offline.test`，不会覆盖原版存档。GitHub Actions 会生成网页和临时签名的测试 APK；不同云构建的签名可能不同，升级前请先导出进度。这不是正式签名升级包。网页版可将 public 目录部署到静态托管服务。

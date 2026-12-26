@@ -326,7 +326,7 @@ async function exportBoard(){
   const layer=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${q} ${q}" width="${w}" height="${w}">${$('#marks').innerHTML}${gridRules()}</svg>`.replace(/var\((--[\w-]+)\)/g,(_,k)=>color(k));
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(layer);
   try{await img.decode();ctx.drawImage(img,0,0,board.width,board.width);
-    canvas.toBlob(blob=>{if(blob)download(blob,'数独工坊-'+dayKey()+'.png');else message('无法保存图片')},'image/png');
+    canvas.toBlob(blob=>{if(blob)download(blob,'数独-'+dayKey()+'.png');else message('无法保存图片')},'image/png');
   }catch{message('此浏览器暂不支持保存盘面图')}
 }
 function shareGame(back=null){
@@ -346,7 +346,7 @@ function offlineCopy(){
 function backup(back=null){
   modal('backup','本地数据与备份',()=>`<p class="prose">题目、绘图和进度保存在当前浏览器。换设备或清理浏览器数据前，可以导出为 JSON 文件。</p>
     <div class="hero-stat">${metric('已完成',Object.keys(meta.done).length)+metric('收藏',meta.stars.length)+metric('已学技巧',meta.learned.length)}</div>
-    ${callBtn(()=>{storage.save();download(new Blob([JSON.stringify({v:2,prefs,meta,game:g})],{type:'application/json'}),'数独工坊-'+dayKey()+'.json')},'导出当前进度','download','primary wide')}
+    ${callBtn(()=>{storage.save();download(new Blob([JSON.stringify({v:2,prefs,meta,game:g})],{type:'application/json'}),'数独-'+dayKey()+'.json')},'导出当前进度','download','primary wide')}
     ${callBtn(()=>$('#dataFile').click(),'从备份恢复','upload','wide')}
     <p class="dim sm">导入前会检查文件格式并请你确认。</p>
     <div class="section-rule"></div>
