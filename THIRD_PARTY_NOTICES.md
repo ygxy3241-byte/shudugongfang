@@ -14,3 +14,10 @@
 ## Sudoku Exchange 与其他材料
 
 [Sudoku Exchange Puzzle Bank](https://github.com/grantm/sudoku-exchange-puzzle-bank) 的上游将题库[贡献至公共领域](https://github.com/grantm/sudoku-exchange-puzzle-bank/blob/master/LICENSE.txt)。项目也包括本地生成题。算法、评分和讲解由本项目实现；教学演示中可能含基于来源题面的局部状态。技巧参考及用户提供的参考局面见 [README](README.md)。本项目原创代码按仓库 [MIT 许可证](LICENSE) 提供，不因此变更第三方资料的许可。
+
+## 1.0.5 新增题目
+
+新增 6,000 题位于 `src/extra.json`，每一项依次为题面、难度分和解题步骤。可在[新增题源索引](data/extra-sources.json)中按档位及同一数组下标查看来源。
+
+- 数字索引对应上方 Gordon Royle 与 The University of Western Australia 的同一份 CC BY 2.5 快照中的原始行号，从 1 开始计。共新增 1,725 道十七数题，专家 1,649 道、极端 72 道、深渊 4 道。保留原题面，重新筛选、验解、评分和记录步骤。
+- 字符串索引指向 Sudoku Exchange Puzzle Bank 的公共领域题面，格式为文件名与题号，共 4,275 道。

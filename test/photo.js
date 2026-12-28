@@ -1,0 +1,111 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {fixture,puzzle}=require('./photo-fixture');
+const S=require('../src/core');
+const bank=require('../src/bank.json');
+const fs=require('node:fs');
+const html=process.argv[2]||'public/index.html';
+const output=process.argv[3]||'scratch/photos';
+const mobile=process.env.MOBILE!=='0',width=mobile?390:1320,height=mobile?844:890;
+fs.mkdirSync(output,{recursive:true});
+(async()=>{
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const page=await browser.newPage({viewport:{width,height},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:mobile?2:1,reducedMotion:'reduce'});
+ const errors=[],requests=[];
+ page.setDefaultTimeout(6600);
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',route=>{
+   const url=route.request().url();
+   if(url==='http://localhost:3211/')return route.fulfill({path:html,contentType:'text/html; charset=utf-8'});
+   if(url.startsWith('blob:')||url.startsWith('data:'))return route.continue();
+   requests.push(url);return route.abort();
+ });
+ const find=sel=>page.locator(sel);
+ const btn=name=>page.locator('#dialog').getByRole('button',{name,exact:true}).first();
+ const tap=el=>mobile?el.tap():el.click();
+ const press=name=>tap(btn(name));
+ const openEditor=async()=>{await tap(find('[data-act=hub]:visible').first());await press('自定义题目')};
+ const cc=i=>tap(find('[data-photo-cell="'+i+'"]'));
+ const key=n=>tap(find('[data-photo-key="'+n+'"]'));
+ const read=()=>find('[data-photo-cell] span').evaluateAll(cells=>cells.map(el=>el.textContent||'0').join(''));
+ const grid=()=>find('.edit-cell').evaluateAll(cells=>cells.map(el=>el.textContent||'0').join(''));
+ const pageName=()=>find('#dialog').getAttribute('data-page');
+ const shot=async name=>{
+   await page.screenshot({path:output+'/'+name+'.png'});
+   assert.equal(await page.evaluate(()=>[...document.querySelectorAll('dialog,.dialog-body,.photo-feedback')].every(e=>e.scrollWidth<=e.clientWidth+1)),true,'overflow '+name)
+ };
+ const game=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sudoku.studio.v2')).game);
+ const waitCheck=()=>btn('校对完毕').waitFor();
+ const choose=async (name,file)=>{
+   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),press(name)]);
+   assert.equal(await chooser.element().getAttribute('id'),name==='拍照'?'cameraFile':'photoFile');
+   assert.equal(await chooser.element().getAttribute('capture'),name==='拍照'?'environment':null);
+   await chooser.setFiles(file);
+ };
+ try{
+  await page.goto('http://localhost:3211/');
+  const originalGame=await game();
+  await openEditor();await shot('editor');
+  const colored=await fixture(page);
+  await find('#pasteField').fill('1..5');
+  await tap(find('#dialog .editor-keys button').first());const previous=await grid();
+  await find('#pasteField').fill('1..6');
+  await choose('相册',colored);await waitCheck();assert.equal(await read(),puzzle);
+  assert.equal(await find('.photo-feedback').getAttribute('data-tone'),'ok');
+  assert.equal(await find('.photo-board canvas').count(),1);await shot('review');
+  await press('原图');assert(await find('.photo-board span').first().isHidden());await shot('original');
+  await press('红字');assert(await find('.photo-board span').first().isVisible());
+  await cc(0);await shot('inspect');await key(9);
+  assert.equal(await find('.photo-board .conflict').count(),3);await shot('conflicts');
+  await press('定位待核对格');assert(await find('#photoDetail').isVisible());await press('擦除');
+  assert.equal((await read())[0],'0');
+  await press('撤销更正');await press('撤销更正');assert.equal(await read(),puzzle);
+  await cc(0);await page.keyboard.press('Backspace');assert.equal((await read())[0],'0');
+  await cc(0);await page.keyboard.press('7');assert.equal(await read(),puzzle);
+  await cc(3);await key(8);assert.equal((await read())[3],'8');
+  await press('调整四角');await shot('crop');await press('旋转');await press('取消');assert.equal((await read())[3],'8');
+  await page.keyboard.press('Escape');await find('#editGrid').waitFor();
+  assert.equal(await grid(),previous);assert.equal(await find('#pasteField').inputValue(),'1..6');
+  assert.equal((await game()).uid,originalGame.uid);console.log('Review, correction, undo, recrop cancellation and prior editor restored');
+  await choose('拍照',colored);await waitCheck();assert.equal(await read(),puzzle);
+  await press('调整四角');await press('自动定位');await press('识别数字');await waitCheck();
+  assert.equal(await read(),puzzle);await press('校对完毕');
+  assert.equal(await grid(),puzzle);assert.equal((await game()).uid,originalGame.uid);
+  await press('检查题面');assert.match(await find('#editStatus').innerText(),/唯一解/);
+  await shot('checked');await press('对照原图');await cc(0);await key(9);await press('校对完毕');
+  assert.equal((await grid())[0],'9');await press('开始解题');assert.match(await find('#editStatus').innerText(),/重复/);
+  await press('撤销输入');assert.equal(await grid(),puzzle);
+  await press('开始解题');const g=await game();assert.equal(g.info.p,puzzle);assert.equal(g.info.mode,'custom');
+  assert.equal(g.auto,false);assert.equal(g.base.filter(Boolean).length,41);
+  assert.equal(g.notes.some(Boolean),false);assert.equal(await find('.cand').count(),0);
+  assert.equal(await page.evaluate(()=>Object.values(localStorage).some(v=>v.includes('data:image')||v.includes('blob:'))),false);
+  console.log('Camera input and confirmation, validation, exact clues only, no image in local storage');
+  await openEditor();
+  for(const options of [{slant:true},{size:470},{size:470,font:36},{size:580,frame:false}]){
+    await choose('相册',await fixture(page,options));await waitCheck();
+    const grid=await read();console.log('colored',JSON.stringify(options),'differences',S.array(puzzle).map((v,i)=>v===+grid[i]?null:i).filter(v=>v!==null));
+    assert.equal(grid,puzzle);await press('上一级');
+  }
+  await choose('相册',await fixture(page,{wrong:true}));await waitCheck();assert((await find('.photo-board .conflict').count())>=2);
+  await press('上一级');
+  await choose('相册',await fixture(page,{unclear:true}));await waitCheck();await shot('unclear');
+  assert.notEqual(await find('#photoFeedback').getAttribute('data-tone'),'ok');
+  console.log('Unclear cell read', (await read())[0], 'tone',await find('#photoFeedback').getAttribute('data-tone'));
+  await press('上一级');
+  await choose('相册',await fixture(page,{blank:true}));await btn('识别数字').waitFor();await press('识别数字');await waitCheck();
+  assert.equal(await read(),'0'.repeat(81));assert(await btn('校对完毕').isDisabled());assert.match(await find('#photoFeedback').innerText(),/没有识别/);
+  await press('上一级');assert.equal(await grid(),'0'.repeat(81));
+  await choose('相册',{name:'bad.jpg',mimeType:'image/jpeg',buffer:Buffer.from('bad')});
+  await find('#editGrid').waitFor();assert.equal(await grid(),'0'.repeat(81));
+  console.log('Blank and unreadable photos leave editor intact');
+  const six=bank[6][0][0];
+  await press('六宫格');const sixImage=await fixture(page,{size:540,puzzle:six});
+  await choose('相册',sixImage);await waitCheck();
+  assert.equal(await read(),six);await cc(0);assert.equal(await find('[data-photo-key]').count(),6);await press('确认');await shot('six');
+  await press('校对完毕');assert.equal(await grid(),six);
+  await press('开始解题');assert.equal((await game()).info.p,six);
+  assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);console.log('6×6, offline requests and exceptions checked');
+ }catch(e){
+   await page.screenshot({path:output+'/problem.png'});console.log('state',await pageName(),(await find('#dialog').innerText()).slice(0,300),errors);throw e;
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

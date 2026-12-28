@@ -53,4 +53,16 @@ for tier, numbers in mapping['source_lines_by_tier_zero_based'].items():
 assert len(seen) == 1361
 sample = re.search(r"const sample = '([0-9]{81})'", (root/'src/core.js').read_text()).group(1)
 assert sample == source[mapping['default_reference_source_line']-1]
-print('Verified 1,361 tier puzzles and the separate default example against the licensed snapshot.')
+extra = json.loads((root/'src/extra.json').read_text())
+origins = json.loads((root/'data/extra-sources.json').read_text())['origin']
+for tier, rows in extra.items():
+    assert len(rows) == len(origins[tier])
+    for index, ((board, score, _), n) in enumerate(zip(rows, origins[tier])):
+        if isinstance(n, str):
+            assert board.count('0') != 64
+            continue
+        assert 1 <= n <= len(source) and n not in seen and n != mapping['default_reference_source_line']
+        assert board.count('0') == 64 and board == source[n-1], (tier, index, n)
+        seen.add(n)
+assert len(seen) == 3086
+print('Verified 3,086 tier puzzles and the separate default example against the licensed snapshot.')

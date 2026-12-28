@@ -2,7 +2,17 @@ const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll
 const {icon,logo}=Art, S=Sudoku, C=Chains, L=Logic;
 const {bit,digits,pop,table,range}=S;
 const names=['新手练习','简单','中级','困难','专家','极端','六宫格','深渊'];
-const tiers=[0,1,2,3,4,5,7],limits=[0,500,500,500,500,550,100,700];
+const tiers=[0,1,2,3,4,5,7],originalLimits=[0,500,500,500,500,550,100,700];
+const limits=originalLimits.map((n,k)=>n+bank[k].length-originalSizes[k]);
+const clueCount=p=>p.replaceAll('0','').length;
+const seventeen=bank.map(group=>group.map(([p])=>clueCount(p)===17));
+const topBand=only17=>only17?1900:2100;
+function practiceIndices(k,band,only17){
+  return range(bank[k].length).filter(i=>{
+    const score=bank[k][i][1];
+    return (!only17||seventeen[k][i])&&(!band||score>=band&&(band===topBand(only17)||score<band+100));
+  });
+}
 const bands=['200 分以下','200 – 399','400 – 599','600 – 799','800 – 999','1000 – 1199','','1200 分以上'];
 const ratingVersion=3;
 const rankNames=['启蒙','新秀','之星','奇才','达人','专家','宗师'];
@@ -49,23 +59,18 @@ function message(s,ms=2200){
 const uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 const reference=Rating.evaluate(S.sample);
 function infoSample(){return {id:'example17',p:S.sample,level:reference.level,score:reference.score,mode:'sample',label:names[reference.level],grade:ratingVersion}}
-function infoLevel(mode,level,index,date=dayKey(),band=0){
+function infoLevel(mode,level,index,date=dayKey(),band=0,only17=false){
   if(mode==='rank'){
-    const k=tiers[level], rankI=limits[k]+index;
+    const k=tiers[level], rankI=originalLimits[k]+index;
     const [p,score]=bank[k][rankI];
-    return {p,score,level:k,index,rank:level,id:'rank-'+level+'-'+index,mode,label:rankNames[level]+' · '+(index+1),grade:ratingVersion};
+    return {p,score,level:k,index,sourceIndex:rankI,rank:level,id:'rank-'+level+'-'+index,mode,label:rankNames[level]+' · '+(index+1),grade:ratingVersion};
   }
-  const source=bank[level],len=source.length;
-  let [p,score]=source[index%len];
+  const source=bank[level];
   if(mode==='daily'||mode==='practice'){
     const seed=mode==='daily'?date+level:uid();
-    // Keep the same grid that was graded. Reordering cells can change the
-    // first available human deduction, hence the required chain length.
-    let choices=range(len);
-    if(band){
-      const filtered=choices.filter(i=>source[i][1]>=band&&(band===1900||source[i][1]<band+100));
-      if(filtered.length)choices=filtered;else band=0;
-    }
+    // A previous daily challenge must keep its puzzle for the same date.
+    let choices=mode==='daily'?range(originalSizes[level]):practiceIndices(level,band,only17);
+    if(!choices.length){choices=range(source.length);band=0;only17=false}
     if(mode==='practice'){
       const recent=new Set([g?.info.p,...meta.recent.map(v=>v.p)]);
       const fresh=choices.filter(i=>!recent.has(source[i][0]));
@@ -73,10 +78,12 @@ function infoLevel(mode,level,index,date=dayKey(),band=0){
       else if(choices.length>1)choices=choices.filter(i=>source[i][0]!==g?.info.p);
     }
     const i=choices[Math.floor(S.random(seed)()*choices.length)];
-    [p,score]=source[i];
-    return {id:mode==='daily'?'daily-'+date+'-'+level:'free-'+seed,p,score,level,mode,date:mode==='daily'?date:'',index:i,band,grade:ratingVersion,label:(mode==='daily'?'每日 · ':'')+names[level]};
+    const [p,score]=source[i];
+    return {id:mode==='daily'?'daily-'+date+'-'+level:'free-'+seed,p,score,level,mode,date:mode==='daily'?date:'',index:i,band,only17,grade:ratingVersion,label:(mode==='daily'?'每日 · ':'')+names[level]};
   }
-  return {id:mode+'-'+level+'-'+index,p,score,level,mode,index,label:names[level]+' · '+(index+1),grade:ratingVersion};
+  const sourceIndex=mode==='level'&&index>=originalLimits[level]?originalSizes[level]+index-originalLimits[level]:index;
+  const [p,score]=source[sourceIndex];
+  return {id:mode+'-'+level+'-'+index,p,score,level,mode,index,sourceIndex,label:names[level]+' · '+(index+1),grade:ratingVersion};
 }
 function exampleFor(info){
   const ex=examples[info.lessonId];
@@ -95,13 +102,28 @@ function newState(info){
     chain:[],opts:{groups:false,als:false,filter:'all',startTrue:false},
     fills:{},paints:{},strokes:[],elapsed:0,mistakes:0,hints:0,done:false,revealed:false,defeated:false,unlimited:unlimitedPractice(info),started:Date.now()};
 }
+// Browsing unopened ranks should not evict a game with notes or drawings.
+function hasProgress(state){
+  const initial=state.info.mode==='drill'?state.info.remove:exampleFor(state.info)?.remove;
+  return !!(state.hints||state.mistakes||state.strokes?.length||state.chain?.length||
+    Object.keys(state.fills||{}).length||Object.keys(state.paints||{}).length||
+    state.board.some((d,i)=>d!==state.base[i]||state.notes[i]||state.excluded[i]!==(initial?.[i]||0)));
+}
 function remember(old){
   if(!old?.info)return;
   const id=old.info.id;
-  meta.recent=[{...old.info,at:Date.now(),elapsed:old.elapsed,done:!!old.done,filled:old.board.filter(Boolean).length},...meta.recent.filter(s=>s.id!==id)].slice(0,32);
+  const recent=[{...old.info,at:Date.now(),elapsed:old.elapsed,done:!!old.done,filled:old.board.filter(Boolean).length},...meta.recent.filter(s=>s.id!==id)];
   if(!old.done)meta.saved[id]=copy(old);else delete meta.saved[id];
-  const keep=meta.recent.slice(0,12).map(s=>s.id);
-  for(const id of Object.keys(meta.saved))if(!keep.includes(id))delete meta.saved[id];
+  const played=[],opened=[];
+  for(const item of recent){
+    const state=meta.saved[item.id];
+    if(state)(hasProgress(state)?played:opened).push(item.id);
+  }
+  const keep=new Set([...played,...opened].slice(0,12));
+  for(const id of Object.keys(meta.saved))if(!keep.has(id))delete meta.saved[id];
+  // Keep saved games reachable even after browsing more than 32 puzzles.
+  let slots=32-keep.size;
+  meta.recent=recent.filter(item=>keep.has(item.id)||slots-- > 0);
 }
 function separateLegacyBoards(){
   if(meta.catalog===ratingVersion)return;

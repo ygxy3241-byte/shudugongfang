@@ -16,6 +16,7 @@ manifest="$PWD/android/AndroidManifest.xml"
 if [[ ${TEST_APK:-0} == 1 ]]; then
   sed -e 's/package="cn.sudoku.workshop.offline"/package="cn.sudoku.workshop.offline.test"/' \
       -e 's/android:name=".MainActivity"/android:name="cn.sudoku.workshop.offline.MainActivity"/' \
+      -e 's/android:authorities="cn.sudoku.workshop.offline.photo"/android:authorities="cn.sudoku.workshop.offline.test.photo"/' \
       -e 's/android:label="数独"/android:label="数独（测试版）"/' \
       -e 's/android:versionName="\([^"]*\)"/android:versionName="\1-test.1"/' "$manifest" > "$SDK/AndroidManifest.xml"
   manifest="$SDK/AndroidManifest.xml"

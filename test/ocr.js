@@ -42,5 +42,12 @@ const path=require('node:path');
     console.log(font,mode,e.length,'errors');assert.deepEqual(e,[]);
   }
  }
+ const {fixture,puzzle}=require('./photo-fixture');
+ for(const font of [45,41,39,38,37,36,35,34,33,32,31,30,28]){
+   const f=await fixture(page,{size:470,font});
+   const name='compact-'+font;
+   require('node:fs').writeFileSync('scratch/screens/'+name+'.png',f.buffer);
+   await original(name,puzzle);
+ }
  await b.close();server.close();
 })().catch(e=>{console.error(e);process.exit(1)})

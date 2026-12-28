@@ -17,18 +17,20 @@ function modal(name,title,content,options={}){
   const el=$('#dialog'),toast=$('#toast');
   const y=options.keepScroll&&modalName===name?($('.dialog-body')?.scrollTop||0):0;
   modalName=name;modalClicks=[];modalBack=options.back||null;
+  el.dataset.page=name;
   if(toast)document.body.appendChild(toast);
   el.style.setProperty('--dialog-width',(options.width||476)+'px');
   const body=typeof content==='function'?content():content;
   const foot=options.foot?'<div class="dialog-foot">'+options.foot()+'</div>':'';
   el.innerHTML=`<div class="dialog-head">${modalBack?ib('dialogBack','上一级','left','back',20):''}
-    <h2 id="dialogTitle" tabindex="-1" autofocus>${safe(title)}</h2>${options.fixed?'':ib('close','关闭','close','',21)}</div>
+    <h2 id="dialogTitle" tabindex="-1" autofocus>${safe(title)}</h2>${options.head?options.head():options.fixed?'':ib('close','关闭','close','',21)}</div>
     <div class="dialog-body">${body}</div>${foot}`;
   if(!el.open)el.showModal();el.appendChild(toast);
   $('.dialog-body').scrollTop=y;
   if(options.onopen)options.onopen();
 }
 function closeDialog(){
+  if(modalName==='editor')editor=null;
   const el=$('#dialog');
   if(el.open){
     const toast=$('#toast');if(toast)document.body.appendChild(toast);
@@ -66,9 +68,9 @@ function nextGame(){
   }else if(mode==='rank'){
     if(meta.done[inf.id]&&index<50)start(infoLevel(mode,inf.rank,index+1));
     else levels(1);
-  }else if(mode==='drill'||inf.target)specialMenu(inf.target,()=>newGame(null,2));
+  }else if(mode==='drill'||inf.target)specialMenu(inf.target,()=>newGame(null,2,false,inf.only17??true),null,inf.only17??true);
   else if(mode==='lesson')lesson(inf.lessonId,0,()=>study(),((inf.variant||0)+1)%(1+(examples[inf.lessonId]?.more?.length||0)));
-  else openPractice(mode==='sample'?5:level??2,inf.band||0);
+  else openPractice(mode==='sample'?5:level??2,inf.band||0,inf.only17);
 }
 function hub(){
   modal('hub','练习场',()=>`
@@ -88,33 +90,48 @@ function progress(mode,k){
   return {done,max,next};
 }
 function levels(tab=0,back=null){
-  const mode=tab===0?'level':tab===1?'rank':'six',levelKeys=tab===0?tiers.slice(1):tab===1?range(7):[6];
+  const mode=tab===0?'level':tab===1?'rank':'six',levelKeys=tab===0?tiers.slice(1):tab===1?range(rankNames.length):[6];
   const go=()=>{window.requestAnimationFrame(()=>levels(tab,back))};
   modal('levels','选关与闯关',()=>segments(['自由选关','段位晋级','六宫格'],tab,i=>levels(i,back))+
-   `<p class="dim sm">${['简单至专家各 500 关，极端 550 关，深渊 700 关。','每个段位 51 题，通关后解锁下一段位。','每行、每列和每个 2×3 宫都要填入 1 至 6。'][tab]}</p>`+
-   '<div class="stack">'+levelKeys.map(k=>{
-     const {done,max,next}=progress(mode,k),locked=tab===1&&k>0&&progress(mode,k-1).done<51;
+   `<p class="dim sm">${['专家、极端、深渊新增 6,000 关，可直接选题。','任选段位开始。每段 51 关，段内逐关挑战。','每行、每列和每个 2×3 宫都要填入 1 至 6。'][tab]}</p>`+
+   `<div class="stack${mode==='rank'?' rank-list':''}">`+levelKeys.map(k=>{
+     const {done,max,next}=progress(mode,k);
      const title=tab===1?'数独'+rankNames[k]:names[k],per=tab===0?50:tab===2?25:51;
+     const sub=done===max?'已全部完成':mode==='rank'
+       ?'第 '+(next+1)+' 关 · '+infoLevel(mode,k,next).score+' 分'
+       :'下一题 · 第 '+(next+1)+' 关';
      return `<div class="level-block">
-       ${tile(()=>levelGrid(mode,k,Math.floor(Math.min(max-1,next)/per),go),title,done===max?'已全部完成':locked?'上一段位尚未完成':'下一题 · 第 '+(next+1)+' 关',locked?'lock':tab===1?'medal':tab===2?'six':'grid',done+' / '+max,'',disabled(locked))}
+       ${tile(()=>levelGrid(mode,k,Math.floor(Math.min(max-1,next)/per),go),title,sub,tab===1?'medal':tab===2?'six':'grid',done+' / '+max)}
        ${bar(done,max)}</div>`;
    }).join('')+'</div>',{back,width:514});
 }
 function levelGrid(mode,k,page=0,back=null){
   const size=mode==='level'?50:mode==='six'?25:51,{done,next,max}=progress(mode,k);
   const head=mode==='rank'?'数独'+rankNames[k]:names[k]+'选关';
+  const target=infoLevel(mode,k,Math.min(next,max-1));
+  const freshRank=mode==='rank'&&next===0&&g.info.id!==target.id&&!meta.saved[target.id];
   const jump=p=>levelGrid(mode,k,p,back),startAt=page*size;
+  const tier=mode==='rank'?tiers[k]:k,firstNew=originalLimits[tier];
+  const extra=limits[tier]-firstNew;
+  const added=extra>0&&mode==='level';
+  const newPage=firstNew/50;
+  const jumpToNew=()=>mode==='rank'?levelGrid('level',tier,newPage,()=>jump(page)):jump(newPage);
+  const pageLabel=n=>'第 '+(n*size+1)+' – '+Math.min(max,(n+1)*size)+' 关';
   modal('levelsGrid',head,()=>`
     <div class="spread"><span class="sm dim">已完成 ${done} / ${max}</span>
-      ${callBtn(()=>start(infoLevel(mode,k,Math.min(next,max-1))),next===max?'重做最后一题':'继续第 '+(next+1)+' 关','play','primary small')}</div>
+      ${callBtn(()=>start(target),next===max?'重做最后一题':freshRank?'开始第 1 关':'继续第 '+(next+1)+' 关','play','primary small')}</div>
     ${bar(done,max)}
+    ${extra>0?`<div class="spread level-extra"><span>${mode==='rank'?names[tier]+'加练 · '+extra+' 题':'新增第 '+(firstNew+1)+' – '+max+' 关'}</span>
+      ${added&&page>=newPage?callSm(()=>jump(0),'回到首关','left','blue'):callSm(jumpToNew,'查看新增','right','blue')}</div>`:''}
     ${max>size?`<div class="spread">${ib(modalAction(()=>jump(page-1)),'上一页','left','',19,disabled(page<=0))}
-    <b>第 ${startAt+1} – ${startAt+size} 关</b>${ib(modalAction(()=>jump(page+1)),'下一页','right','',19,disabled(startAt+size>=max))}</div>`:''}
+    ${added?`<select id="levelPage" aria-label="跳转关卡">${range(Math.ceil(max/size)).map(n=>`<option value="${n}" ${n===page?'selected':''}>${pageLabel(n)}${n===newPage?' · 新增':''}</option>`).join('')}</select>`:`<b>${pageLabel(page)}</b>`}
+    ${ib(modalAction(()=>jump(page+1)),'下一页','right','',19,disabled(startAt+size>=max))}</div>`:''}
     <div class="level-list">${range(size).map(offset=>{
       const j=startAt+offset,inf=infoLevel(mode,k,j),stat=meta.done[inf.id],lock=mode!=='level'&&j>next;
       const inPlay=inf.id===g.info.id||meta.saved[inf.id];
       return act(modalAction(()=>start(inf)),'第 '+(j+1)+' 关','<b>'+(j+1)+'</b><small>'+(stat?duration(stat.elapsed):lock?icon('lock',14):inPlay?'进行中':inf.score+' 分')+'</small>',(stat?'won':'')+(inPlay?' current':''),disabled(lock));
     }).join('')}</div>`,{back:back||(()=>levels(mode==='level'?0:mode==='rank'?1:2)),width:502});
+  if(added)$('#levelPage').onchange=e=>jump(Number(e.target.value));
 }
 function streak(){
   const days=new Set(meta.stats.filter(r=>r.mode==='daily'&&r.date===r.day).map(r=>r.date));
@@ -256,9 +273,9 @@ function help(back=null){
     ['查找显性、隐性数对','只选两个数可精确筛选这组数对，选择三个及以上可找出其中所有两数组合。清空高亮后查找整盘。只有点确认删数才会修改候选。'],
     ['画线、涂格与撤销','画图下有自由笔、实线、虚线、两种箭头、椭圆和矩形。按住拖动即可画线。吸附开启时端点会贴到候选中心。选笔记、候选与颜色后，点格子给候选涂色。选格子后可滑动涂多个格。同色再点一次取消。清屏仅清绘图，撤销可恢复。'],
     ['找链与删数','先选数字再点含该候选的格子。绿色表示可以连接的节点。由假接强链，由真接弱链。支持区块和最多四格的 ALS。点击自动找链可搜索短链。推理仅使用合法候选及明确的删数，不把漏写的笔记当作排除依据。'],
-    ['十七数与难度','极端和深渊的完整题面各有 17 个已知数。新游戏里可以按分数段选题，也能选择连续环或 ALS 等专项。评分由本地解题器按一条可行路径估算。“更多 → 难度解析”可以查看原题的推理步骤统计。'],
-    ['练习与进度','点左上角进入练习场，可选题、挑战、查看技巧和统计。进度自动保存在当前浏览器，最近 12 道未完成题可继续。本机每日榜不关联任何账号。可从设置导出进度。'],
-    ['技巧与题目来源','技巧按 HoDoKu、SudokuWiki 与 Sukaku Explainer 的公开规则实现。题库含本地生成题及 Sudoku Exchange 的公共领域题。极端、深渊档的 1,361 道十七数题和另附的参考题源自 Gordon Royle 的 17-clue collection；署名 Gordon Royle 与 The University of Western Australia。上游还致谢 Glenn Fowler、Kohei Noshita、Håvard Graff 等贡献者。本项目筛选题目、调整等价布局或数字、独立评分，并生成推理记录。许可：<a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a>（https://creativecommons.org/licenses/by/2.5/）；来源：<a href="https://github.com/Quuxplusone/MetaSudoku/blob/a66aae2e67b48a3c003c45664357f3f47adb9f71/gordon-royle.txt">MetaSudoku / gordon-royle.txt</a>。原创代码另按 MIT 许可。'],
+    ['十七数与难度','按难度选择极端或深渊，仍然只抽取十七数题。按分数和自由选关包含更多已知数的高分题，在“按分数”中勾选“只看 17 数”即可筛选。“更多 → 难度解析”可以查看原题的推理步骤统计。'],
+    ['练习与进度','点左上角进入练习场，可选题、挑战、查看技巧和统计。最多保存 12 道未完成题，优先保留填过数、做过笔记或画过图的对局。本机每日榜不关联任何账号。可从设置导出进度。'],
+    ['技巧与题目来源','技巧按 HoDoKu、SudokuWiki 与 Sukaku Explainer 的公开规则实现。题库含本地生成题及 Sudoku Exchange 的公共领域题。题库中的 3,086 道十七数题和另附的参考题源自 Gordon Royle 的 17-clue collection；署名 Gordon Royle 与 The University of Western Australia。上游还致谢 Glenn Fowler、Kohei Noshita、Håvard Graff 等贡献者。本项目筛选题目、调整等价布局或数字、独立评分，并生成推理记录。许可：<a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a>（https://creativecommons.org/licenses/by/2.5/）；来源：<a href="https://github.com/Quuxplusone/MetaSudoku/blob/a66aae2e67b48a3c003c45664357f3f47adb9f71/gordon-royle.txt">MetaSudoku / gordon-royle.txt</a>。原创代码另按 MIT 许可。'],
     ['键盘操作','方向键选格，1–9 填数，Shift + 数字切换高亮。D 切换画图，N 切换笔记，Q 切换快捷输入，H 查看提示。退格键擦除，Ctrl / ⌘ + Z 撤销，Ctrl / ⌘ + Shift + Z 重做。Esc 返回，空格暂停。']
   ];
   modal('help','操作说明',()=>content.map(([title,text],i)=>`<details ${i===1?'open':''}><summary>${title}</summary><p>${text}</p></details>`).join(''),{back});
@@ -367,7 +384,9 @@ function readBackup(data){
     guard(typeof info.id==='string'&&/^[a-z0-9_-]{1,80}$/i.test(info.id)&&!['__proto__','constructor','prototype'].includes(info.id));
     guard(['practice','level','rank','daily','custom','sample','six','lesson','drill'].includes(info.mode));
     guard(Number.isInteger(info.level)&&info.level>=0&&info.level<=7);
-    if(info.band!=null)guard(Number.isInteger(info.band)&&info.band>=0&&info.band<=1900);
+    if(info.band!=null)guard(Number.isInteger(info.band)&&info.band>=0&&info.band<=topBand(false));
+    if(info.only17!=null)guard(typeof info.only17==='boolean');
+    if(info.sourceIndex!=null)guard(Number.isInteger(info.sourceIndex)&&info.sourceIndex>=0&&bank[info.level]?.[info.sourceIndex]?.[0]===info.p);
     if(info.target)guard(typeof info.target==='string'&&Object.hasOwn(packs,info.target));
     if(info.origin!=null)guard(info.mode==='drill'&&typeof info.origin==='string');
     if(info.mode==='lesson')guard(Object.hasOwn(examples,info.lessonId)&&!!exampleFor(info)&&(!info.variant||Number.isInteger(info.variant)));

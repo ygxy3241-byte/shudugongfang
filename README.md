@@ -1,8 +1,30 @@
 # <img src="src/logo.svg" width="42" height="42" alt=""> 数独
 
-**[下载数独 1.0.3](https://github.com/ygxy3241-byte/shudugongfang/releases/tag/v1.0.3)**　适用于 Android 8.0 及以上版本，也提供离线网页版。此前安装「数独工坊（测试版）」的用户，请先在设置中导出进度，再在正式版中导入。
+**[下载数独 1.0.5](https://github.com/ygxy3241-byte/shudugongfang/releases/tag/v1.0.5)**　[安卓 APK](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.5/Sudoku-1.0.5.apk)　[离线 HTML](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.5/Sudoku-1.0.5.html)　[Windows 测试版说明](windows/README.md)
 
-《数独工坊》现更名为《数独》，换用新的九宫格图标。本次更新优化了[候选数高亮](previews/candidate-comparison.png)，并让[笔记键盘](previews/note-keypad.png)跟随选中的格子显示已有候选数。
+安卓支持 Android 8.0 及以上版本。安装过 1.0.3 正式版或 1.0.4 个人版的用户可以直接更新，建议先在设置中导出进度。旧测试版使用独立包名，请先导出进度再在正式版中导入。[历史版本](https://github.com/ygxy3241-byte/shudugongfang/releases)仍可下载。
+
+## 拍照和相册识别
+
+在「练习场 → 自定义题目」选择「拍照」或「相册」。图片在本机识别，校对后再录入。支持九宫格、六宫格和含笔记的截图。
+
+[查看识别结果](previews/photo-review.png)　[点格修改](previews/photo-edit.png)　[查看重复提示](previews/photo-conflict.png)
+
+1. 先选择棋盘大小。选图后，程序自动定位棋盘并将照片拉正。四角不准时，点「调整四角」拖动蓝点，也可以旋转照片。识别不出范围时会先打开定位界面。
+2. 对照原图检查右上角的红色数字。点「原图」隐藏标注，点「红字」恢复。橙框提示可能的误读，红框提示重复数字。点提示标题可直接定位需要核对的格子。
+3. 点任意格放大原图，选择数字即可修改或补录。也可以擦除或确认当前结果，改错时点撤销。键盘支持方向键、数字键、退格和 Ctrl / ⌘ + Z。
+4. 点「校对完毕」回填题面，点「开始解题」再进入对局。录入页仍可点「对照原图」。取消导入会恢复原有的手动录入。照片和红色标注都不会写入游戏存档。
+5. 识别程序按字形和盘面字号区分大数字与小笔记，保留原图供检查。不会依据解答自动补数字。提示「识别较稳」时题面通过了唯一解检查，仍需对照原图确认。模糊、反光、手写和格线不明显的图片可能需要手动更正。
+
+安卓端使用系统相机和选图界面，拍照时临时授权相机写入一张应用缓存中的照片，读取后删除。支持网页的设备可使用系统选图或在自定义题目页面粘贴图片。浏览器是否直接打开相机由设备和系统决定。
+
+## 任选段位与新增题库
+
+进入「练习场 → 选关与闯关 → [段位晋级](previews/ranks.png)」可以任选七个段位中的一个开始。每段 51 关，段内依次通关。列表中的分数对应当前可挑战的题目，完成数只统计实际通关的关卡。
+
+专家、极端、深渊新增 6,000 道题。进入「新游戏 → 按分数」可以按分段选题，或勾选「只看 17 数」。在达人、专家或宗师的段位页点「查看新增」可以直接进入对应的[自由选关](previews/extra.png)。除了当前题，最多保留 12 道未完成题，优先保存已有填数、笔记或绘图等进度的对局。
+
+从 1.0.3 起，《数独工坊》更名为《数独》。此版本保留了[候选数高亮](previews/candidate-comparison.png)，[笔记键盘](previews/note-keypad.png)跟随选中的格子显示已有候选数。
 
 直接用浏览器打开 `sudoku-workshop.html`。题库、求解器、画图工具和中文说明都内嵌在一个文件中，游戏本身无需安装、联网或注册。推荐使用近期版本的 Chrome、Edge 或 Safari。手机如只显示静态预览，可用浏览器打开在线预览，或选用能运行 JavaScript 的浏览器打开文件。
 
@@ -23,7 +45,7 @@
 
 ## 按难度选题
 
-点盘面上方的难度，打开「新游戏」。[按难度](previews/tiers.png)可直接选档，[按分数](previews/bands.png)可从 600 分起每 100 分选题，最高一档为 1900 分及以上。
+点盘面上方的难度，打开「新游戏」。[按难度](previews/tiers.png)可直接选档，[按分数](previews/bands.png)可从 600 分起每 100 分选题，最高一档为 2100 分及以上。勾选「只看 17 数」只会抽取有 17 个已知数的题。按难度进入极端和深渊时，仍然默认只抽十七数。
 
 | 难度 | 分数 | 题库题数 | 特点 |
 | --- | --- | ---: | --- |
@@ -31,17 +53,17 @@
 | 简单 | 200–399 | 610 | 主要练习唯一数 |
 | 中级 | 400–599 | 610 | 更密集的基础排除和区块 |
 | 困难 | 600–799 | 610 | 数组、鱼形和短推理 |
-| 专家 | 800–999 | 610 | 进阶结构与组合排除 |
-| 极端 | 1000–1199 | 610 | 每题 17 个已知数 |
-| 深渊 | 1200 以上 | 751 | 每题 17 个已知数，至少两次链式步骤或最长链超过 5 段 |
+| 专家 | 800–999 | 3,610 | 进阶结构与组合排除 |
+| 极端 | 1000–1199 | 1,810 | 含 682 道十七数 |
+| 深渊 | 1200 以上 | 2,551 | 含 755 道十七数，至少两次链式步骤或最长链超过 5 段 |
 
-以上 3,943 道九宫格加上 125 道六宫格，共 4,068 道。极端和深渊共 1,361 道十七数题。额外保留一题用户提供的 17 数参考题，按相同解题器重评为 956 分。17 数表示已知数的数量，难度仍由解题过程决定。
+以上 9,943 道九宫格加上 125 道六宫格，共 10,068 道。专家、极端和深渊共 7,971 道，其中 3,086 道为十七数题。额外保留一题用户提供的 17 数参考题，按相同解题器重评为 956 分。17 数表示已知数的数量，难度仍由解题过程决定。
 
 在「更多 → [难度解析](previews/rating.png)」查看已知数、算法采用的推理路径、各技巧次数、最长连接和评分明细。参考值来自本地解题器，个人选择的解题路径可能不同。看分数不影响用时或错误数。评分细节见 [评分规则](RATING.md)。
 
 ## 高级技巧与链
 
-- 「新游戏 → [链与环](previews/specials.png)」会筛选解题路径中出现目标技巧的十七数题。[整题练习](previews/special.png)从 17 个已知数开始，关键步练习会保留此前的推导结果，直接从目标结构开始。点「候选 → 开启自动候选」观察剩余候选。此时请勿点「一键补全候选」，该操作会恢复已删除的候选。
+- 「新游戏 → [链与环](previews/specials.png)」会筛选解题路径中出现目标技巧的十七数题。[整题练习](previews/special.png)默认从 17 个已知数开始，取消「只看 17 数」可使用完整的专项题库。关键步练习会保留此前的推导结果，直接从目标结构开始。点「候选 → 开启自动候选」观察剩余候选。此时请勿点「一键补全候选」，该操作会恢复已删除的候选。
 - 「更多 → [技巧扫描](previews/scan.png)」按初级、中级、高级、进阶、链分类，每项显示找到的一个有效步骤。可预览填数或删数，确认后才改变题面。没有发现时可看例题。识别使用全部合法候选和明确的删数，手写笔记可以只写一部分。
 - 在「画图 → 找链」先选一个候选，或直接点「找环」。手动接回首点时，若首尾真假相同，就形成连续环。若首尾真假相反，则形成矛盾环。查看结论后可按弱链逐段查看删数依据，最后确认或取消。实线表示强链，虚线表示弱链，蓝点表示当前假设下为真，黄点表示为假。
 - 「技巧库 → [链](previews/chain-list.png)」可学习双向 X / Y 链、AIC、Grouped AIC、[连续环](previews/ring-conclusion.png)、ALS、死亡绽放、单元格与区域强制链组等。每项高级、进阶和链技巧有至少 3 道练习。AIC 的第 4 题是三段强弱链入门。在「推理」里可以[反向查看连续环](previews/reverse.png)、[逐条比较分支](previews/branches.png)或逐步验证矛盾。
@@ -76,7 +98,7 @@
 - 新开局、重开本题和进入下一题默认不标候选。继续旧局会保留手写笔记和这一局的候选模式。要让以后的新题都自动显示候选，可以打开「设置 → 新题自动标记候选数」。
 - 在新开的参考题中选中 1 和 2。[没有笔记时](previews/no-notes.png)只亮 5 个大数字，「同格」为 0。[只写了部分笔记时](previews/handwritten.png)，B7 写了 1、2，I7 写了 2、6，高亮只给这 4 个候选中的 1 和两个 2 上色，「同格」只框出 B7。切到画图仍保留手写笔记范围。
 - 找链支持强弱链、区块和 ALS。手动选点时最多枚举四格近锁定集，自动搜索时最多三格。自动续链尊重手选前缀和筛选条件，搜索长度和步数有限。未找到短链时可换起点。点击节点可以回退，成链后可切换工具继续画图。
-- 手机点左上角，桌面点「练习场」。每日 6 题。简单至专家各 500 关，极端 550 关，深渊 700 关，7 个段位各 51 题，另有 100 道六宫格关卡。共 66 项技巧、183 个练习局面。
+- 手机点左上角，桌面点「练习场」。每日 6 题。简单至困难各 500 关，专家 3,500 关，极端 1,750 关，深渊 2,500 关，7 个段位各 51 题，另有 100 道六宫格关卡。共 66 项技巧、183 个练习局面。
 - 自定义题目支持点格录入、粘贴 81 位或 36 位字符串，0 或英文句点表示空格。拍照或上传图片后可以调整棋盘四角再识别，适合清晰的印刷题。请检查识别结果，尤其是阴影、手写数字和带批注的照片。图片只在本机处理。
 
 ## 进度、分享和备份
@@ -97,9 +119,11 @@
 
 ## 构建与检查
 
+图片识别和取图定位在 `src/reader.js`，校对交互和题面检查在 `src/photo.js`，系统相机与相册在 `android/MainActivity.java`。
+
 运行成品无需编程环境。修改源码后，在项目根目录执行 `node build.js`，会同时生成 `sudoku-workshop.html` 和 `public/index.html`。构建仅用 Node.js 内置模块。开发时可用 `python3 -m http.server 3000 --bind 127.0.0.1 --directory public`。
 
-`src/core.js` 处理棋盘和唯一解验证，`src/logic.js`、`src/advanced.js` 和 `src/chain.js` 处理推理。`src/rating.js` 负责计分、还原关键步和读取本地推理记录。`src/study.js`、`src/practice.js` 负责教学与选题。`src/coach.js` 按当前候选和证明生成分步讲义，`src/tutor.js` 负责实战、例题和逐格查看。`src/bank.json` 和 `src/examples.json` 包含已验证的题目和教学局面。需要更新内置推理记录时，运行 `node test/cache.js` 后重新构建。若更改了技巧优先级或分数权重，先重新检查题目分档。
+`src/core.js` 处理棋盘和唯一解验证，`src/logic.js`、`src/advanced.js` 和 `src/chain.js` 处理推理。`src/rating.js` 负责计分、还原关键步和读取本地推理记录。`src/study.js`、`src/practice.js` 负责教学与选题。`src/coach.js` 按当前候选和证明生成分步讲义，`src/tutor.js` 负责实战、例题和逐格查看。`src/bank.json`、`src/extra.json` 和 `src/examples.json` 包含已验证的题目和教学局面。需要更新内置推理记录时，运行 `node test/cache.js` 后重新构建。若更改了技巧优先级或分数权重，先重新检查题目分档。
 
 下面的检查在 Linux、Node.js 24、Python 3、Playwright 和系统 Chromium 上执行。前 3 项只用 Node.js 或 Python，浏览器测试使用 `/usr/bin/chromium`，请先在测试环境提供 Playwright 和中文字体。先跑截图测试，再跑识别测试。
 
@@ -108,6 +132,7 @@ STRESS=1 node test/engine.js
 node test/links.js
 node test/rating.js
 node test/trails.js
+node test/extra.js
 node test/scan.js
 SCAN=1 BANK=1 node test/coach.js
 node test/guide-deep.js
@@ -116,6 +141,7 @@ mkdir -p scratch/screens
 node test/guide-ui.js 320 360 390 430 768 844 1440
 node test/guide-compat.js
 node test/entry.js
+node test/ranks.js
 node test/new-game.js
 node test/tiers.js 390 1440 320
 node test/special-ui.js
@@ -128,6 +154,8 @@ node test/analysis.js
 node test/screens.js
 node test/inspect.js
 node test/ocr.js
+node test/photo.js
+node test/photo-layout.js
 node test/download.js
 ```
 
@@ -137,7 +165,7 @@ node test/download.js
 ## 资料与题源
 
 - 技巧规则参考 [HoDoKu](https://hodoku.sourceforge.net/en/techniques.php) 的[鱼形](https://hodoku.sourceforge.net/en/tech_fishfs.php)、[链与环](https://hodoku.sourceforge.net/en/tech_chains.php)、[ALS](https://hodoku.sourceforge.net/en/tech_als.php)、[唯一矩形](https://hodoku.sourceforge.net/en/tech_ur.php)和[融合待定数组](https://hodoku.sourceforge.net/en/tech_misc.php)，以及 [SudokuWiki 的 Almost Locked Pair](https://www.sudokuwiki.org/Almost_Locked_Pair)、[Cell Forcing Chains](https://www.sudokuwiki.org/Cell_Forcing_Chains)、[Sukaku Explainer 的规则说明](https://github.com/SudokuMonster/SukakuExplainer/tree/master/diuf/sudoku/solver/rules)和用户提供的技巧截图。中文解释和识别程序由本项目编写。
-- 第三方题库：两档十七数题及额外参考题来自 Gordon Royle 的 17-clue collection，署名 Gordon Royle 与 The University of Western Australia，采用 [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)。其他题目包含本地生成题和 Sudoku Exchange 的公共领域题。见[完整来源与许可](THIRD_PARTY_NOTICES.md)。
+- 第三方题库：专家、极端和深渊中的 3,086 道十七数题及额外参考题来自 Gordon Royle 的 17-clue collection，署名 Gordon Royle 与 The University of Western Australia，采用 [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)。其他题目包含本地生成题和 Sudoku Exchange 的公共领域题。见[完整来源与许可](THIRD_PARTY_NOTICES.md)。
 
 ## 免费开源与安卓构建
 

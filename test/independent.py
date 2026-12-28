@@ -47,6 +47,13 @@ def check(p):
 
 if __name__=='__main__':
     sets=json.loads(Path('src/bank.json').read_text())
+    extra=json.loads(Path('src/extra.json').read_text())
+    seen={p for group in sets for p,_ in group}
+    for tier, rows in extra.items():
+        for p, score, _ in rows:
+            assert p not in seen and score>800,(p,score)
+            seen.add(p)
+            sets[int(tier)].append([p,score])
     for idx, group in enumerate(sets):
         for p, _ in group:
             check(p)

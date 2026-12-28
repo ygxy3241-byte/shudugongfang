@@ -113,12 +113,17 @@ boardEl.addEventListener('pointerup',e=>endStroke(e));
 boardEl.addEventListener('pointercancel',e=>endStroke(e,true));
 boardEl.addEventListener('lostpointercapture',e=>endStroke(e,true));
 boardEl.addEventListener('contextmenu',e=>{e.preventDefault();if(g.screen==='draw')backStep()});
+function dismissDialog(){
+  if(g.defeated)return;
+  if(modalBack&&['photoCheck','crop','photoBusy'].includes(modalName))modalBack();
+  else closeDialog();
+}
 $('#dialog').addEventListener('click',e=>{
   if(e.target!==$('#dialog')||g.defeated)return;
   const r=e.target.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismissDialog();
 });
-$('#dialog').addEventListener('cancel',e=>{e.preventDefault();if(!g.defeated)closeDialog()});
+$('#dialog').addEventListener('cancel',e=>{e.preventDefault();dismissDialog()});
 document.addEventListener('keydown',e=>{
   const ctrl=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();
   if($('#dialog').open){if(typeof editorKey==='function')editorKey(e);return}
