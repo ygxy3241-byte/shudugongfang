@@ -6,11 +6,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),bank
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(10000);
   const act=k=>p.locator('[data-act="'+k+'"]:visible').first().tap();
-  const button=s=>p.getByRole('button',{name:s,exact:true}).filter({visible:true}).first().tap();
+  const button=async s=>{
+    try{await p.getByRole('button',{name:s,exact:true}).filter({visible:true}).first().tap()}
+    catch(err){console.error('During',s,await p.locator('#dialog').innerText(),errors);await snap('special-error');throw err}
+  };
   const state=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('sudoku.studio.v2')));
   const snap=name=>p.screenshot({path:'scratch/screens/'+name+'390.png',fullPage:true});
   await p.goto(srv.url);
-  await act('new');await button('按分数');await button('1900 及以上');
+  await act('new');await button('按分数');await button('只看 17 数');await button('1900 及以上');
   const high=(await state()).game;
   assert.equal(high.base.filter(Boolean).length,17);
   assert(high.info.score>=1900);assert.equal(high.info.band,1900);
@@ -24,7 +27,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),bank
   const backup=await state();
   await p.locator('#dataFile').setInputFiles({name:'v3.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
   await button('确认恢复');assert.deepEqual((await state()).game.excluded,drill.excluded);
-  await act('more');await button('技巧库');await button('Forcing Chain · 强制链');await button('下一步');await button('逐步验证');
+  await act('more');await button('技巧库');
+  await button('Forcing Chain · 强制链');
+  await button('下一步');
+  await button('逐步验证');
   for(let k=0;k<20&&!await p.locator('[aria-label="完成推理"]').count();k++)await button('下一步');
   assert.match(await p.locator('#dialog').innerText(),/出现矛盾/);await snap('contradiction');await button('完成推理');await act('close');
   await act('new');await button('新手练习');

@@ -52,6 +52,7 @@ function dispatch(action,e){
     case 'groups':case 'als':g.opts[cmd]=!g.opts[cmd];refresh();break;
     case 'suggest':suggestChain();break;
     case 'ring':suggestChain(true);break;
+    case 'shapeMenu':shapeMenu();break;
     case 'proof':openCurrentProof();break;
     case 'rescan':{const i=view.scanned;view=null;render();scanMenu(i);break}
     case 'scan':scanMenu(4);break;
@@ -59,7 +60,12 @@ function dispatch(action,e){
     case 'resetChain':logChange();g.chain=[];refresh();break;
     case 'chainApply':{
       const r=C.conclusion(g.chain,legal(),g.opts.startTrue),a=C.name(g.chain[0],t),b=C.name(g.chain.at(-1),t);
-      view={kind:'chain',step:{...r,id:r.ring?'ring':'manual',startTrue:g.opts.startTrue,path:g.chain,title:C.type(g.chain),desc:r.ring?
+      const kind=chainKind(g.chain);
+      if(kind&&g.chain.at(-1).goal===kind){
+        view={kind:'chain',step:L.chainResult(kind,g.chain,r,t,g.opts.startTrue)};
+        offerGuide();render();break;
+      }
+      view={kind:'chain',step:{...r,id:kind||(r.ring?'ring':'manual'),startTrue:g.opts.startTrue,path:g.chain,title:titles[kind]||C.type(g.chain),desc:r.ring?
         '首尾强弱交替，起点真假一致。环上每条弱链都变成恰好一真，排除与其两端同时冲突的候选。':r.cycle?
         '若 '+a+' 为'+(g.opts.startTrue?'真':'假')+'，沿链推理却得到它为'+(g.opts.startTrue?'假':'真')+'，所以起点必为'+(g.opts.startTrue?'假。':'真。'):
         '若 '+a+' 为假，则沿强弱链可推出 '+b+' 为真。两端至少有一个为真，可排除同时与两端互斥的候选数。'}};

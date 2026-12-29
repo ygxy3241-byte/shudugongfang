@@ -356,11 +356,45 @@ function showPairs(){
   }else view={kind:'pairs',list:sorted,index:0,step:sorted[0]};
   render();
 }
+// A drill targets the actual masks, never the user's incomplete pencil marks.
+// Only request the alternative proof at the exact indexed position. Otherwise
+// normal hints stay in sync with the original grading trace.
+function targetProof(m){
+  const {target,targetStage,level,index,mode,p,origin,remove}=g.info;
+  if(!targetStage||!target||!Object.hasOwn(packs,target))return;
+  const source=origin||p;
+  if(bank[level]?.[index]?.[0]!==source)return;
+  const stage=mode==='drill'?{p,remove}:Rating.replay(p,trails.rows[level][index],trails.names,targetStage);
+  if(!stage||g.board.join('')!==stage.p||S.candidates(g.board,stage.remove).some((v,i)=>v!==m[i]))return;
+  return L.analysis(m).find(target);
+}
+function playerHint(m){
+  const requested=targetProof(m);
+  if(requested)return requested;
+  let step=L.hint(m,g.sol);
+  if(!step)return;
+  // Prefer a demonstration over a forcing/search tree when another route
+  // is available. Keep the indexed path unchanged for targeted full games.
+  if(!g.info.target&&(step.id==='forcing'||step.id==='search')){
+    const extra=L.analysis(m).first(['remote','chaindouble','chaindiff','chainsame','loopweak','loopstrong','loopturn','ring','medusa','groupring','groupcycle','alsring','alscycle']);
+    if(extra)return extra;
+  }
+  // Label the same proof more specifically without changing its effects.
+  if(!g.info.target&&['chainmixed','cycle','chaingroup'].includes(step.id)&&step.path){
+    const kinds=L.patterns.families(step.path,t);
+    const id=kinds.includes('chaindiff')?'chaindiff':kinds[0];
+    if(id&&L.patterns.titles[id]){
+      const effect=C.conclusion(step.path,m,step.startTrue);
+      step=L.chainResult(id,step.path,effect,t,step.startTrue);
+    }
+  }
+  return step;
+}
 function showHint(){
   if(blocked()||!failSafe())return;
   const lesson=g.info.mode==='lesson'?exampleFor(g.info):null;
   const initial=lesson&&g.board.join('')===lesson.p&&g.excluded.every((x,i)=>x===(lesson.remove?.[i]||0));
-  let s=initial?lesson.step:L.hint(legal(),g.sol);
+  let s=initial?lesson.step:playerHint(legal());
   if(s?.id==='search')s=L.nested(legal(),g.sol)||s;
   if(!s)return message('没有可用的提示');
   view={kind:'hint',step:s};offerGuide();g.hints++;refresh();

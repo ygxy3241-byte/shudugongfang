@@ -27,6 +27,7 @@ function highText(str){
 function guideFacts(c){
   const f=displayStep(c);
   if(f.final)return f.cuts.length?[['cut','红线可删']]:f.place?[['good','绿色可填']]:[];
+  if(f.tint)return [['purple','紫色'],['green','绿色']].concat(f.alt?.length?[['orange','核对']]:[]);
   if(f.sets)return [['purple','紫色组'],['green','绿色组']];
   if(f.path)return [['blue','假设下为真'],['yellow','假设下为假']];
   if(f.board)return f.conflict?[['cut','出现矛盾'],['trial','临时填数']]:[['blue','本步候选'],['trial','临时填数']];
@@ -50,7 +51,7 @@ function guideUI(c,lesson=false,back=null){
   const read=button('guideWhy',()=>guideDetail(c,draw),'为什么','help','blue');
   const self=f.question?button('guideQuiz',()=>guideQuestion(c,draw),'试一试','bulb','blue'):'';
   const route=f.trace?button('guidePath',()=>{c.whole=!c.whole;draw()},c.whole?'只看这段':'显示前段','chain','blue'):'';
-  const proofBtn=s.path&&(s.ring||s.branches)&&(!f.trace||f.final)?button('proof',()=>proof(c.ex,draw),s.branches?'分支对照':'双向看环','chain','blue'):'';
+  const proofBtn=s.path&&(!f.trace||f.final)?button('proof',()=>proof(c.ex,draw),s.branches?'分支对照':s.cycle?'双向看环':'双向看链','chain','blue'):'';
   const restart=!lesson&&view.scanned!=null?smallBtn('rescan','返回扫描','','blue'):'';
   const heading=lesson?'':'<div class="spread guide-title"><div>'+icon('bulb',21)+'<h2>'+safe(shortTitle(s))+'</h2></div>'+ib('backReview','关闭分析','close','',21)+'</div>';
   const counter='<div class="spread guide-counter"><div class="row">'+progress+'<span class="guide-stage">'+safe(f.stage)+'</span></div>'+mode+'</div>'+bar(c.index+1,c.frames.length);

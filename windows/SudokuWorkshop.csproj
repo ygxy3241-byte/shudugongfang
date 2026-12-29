@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Sudoku-Workshop-Windows-Test</AssemblyName>
-    <Version>1.0.5</Version>
-    <InformationalVersion>1.0.5-test.1-windows</InformationalVersion>
+    <Version>1.0.6</Version>
+    <InformationalVersion>1.0.6-test.1-windows</InformationalVersion>
     <ApplicationIcon>Sudoku.ico</ApplicationIcon>
     <Product>数独</Product>
     <Title>数独</Title>

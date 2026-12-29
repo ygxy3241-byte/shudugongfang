@@ -136,6 +136,13 @@ function chainSVG(path,tab=t) {
   const offsets=overlaps(items);
   return svg+items.map((s,i)=>shapeSVG(s,offsets[i])).join('');
 }
+const colorInk=['#7753c9','#12845d'];
+function linksSVG(lines,tab=t){
+  const items=lines.map(([a,b,strong])=>({a:xy(...a,tab),b:xy(...b,tab),chain:true,
+    type:strong?'line':'dash',color:strong?'#217ae1':'#dc8524',width:.03}));
+  const offsets=overlaps(items);
+  return items.map((s,j)=>shapeSVG(s,offsets[j])).join('');
+}
 function gridRules(tab=t){
   let markup='';
   for(let i=0;i<=tab.n;i++){
@@ -157,10 +164,11 @@ function drawLayer(){
     svg=g.strokes.map((s,i)=>shapeSVG(s,offsets[i])).join('');
   }
   if(path.length)svg+=chainSVG(path);
+  if(step?.lines)svg+=linksSVG(step.lines);
   if(step?.connection)svg+=chainSVG(step.connection);
   if(step?.regions&&!path.length)svg+=step.regions.map((a,j)=>regionOutline(a,['#069779','#8756c8','#da8b21','#2c71d4'][j],true,t)).join('');
   if(step?.unit!=null)svg+=regionOutline(t.units[step.unit],'var(--blue)');
-  if(step?.conflict)for(const i of step.conflict)svg+=regionOutline([i],'var(--bad)');
+  if(Array.isArray(step?.conflict))for(const i of step.conflict)svg+=regionOutline([i],'var(--bad)');
   $('#marks').innerHTML=svg;
 }
 function showLens(e,p,m){

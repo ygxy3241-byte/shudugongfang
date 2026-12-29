@@ -51,10 +51,17 @@ zip -qj "$SDK/app.apk" "$SDK/dex/classes.dex"
 "$T/zipalign" -f 4 "$SDK/app.apk" "$SDK/aligned.apk"
 umask 077
 cd "$SDK"
-if [ ! -f workshop.p12 ]; then
+if [[ ! -f workshop.p12 && ( ${TEST_APK:-0} == 1 || -z ${SUDOKU_SIGNING_DIR:-} ) ]]; then
  openssl rand -hex 24 > pass
  keytool -genkeypair -keystore workshop.p12 -storepass:file pass -alias workshop -keyalg RSA -keysize 3072 -validity 15000 -dname 'CN=Sudoku Workshop'
 fi
-"$T/apksigner" sign --ks workshop.p12 --ks-pass file:pass --out "$output" aligned.apk
+# An explicit release identity must already exist. Never create a different
+# key under the same release name if a mounted signing directory is missing.
+signing_dir="$SDK"
+if [[ ${TEST_APK:-0} != 1 && -n ${SUDOKU_SIGNING_DIR:-} ]]; then
+ signing_dir="$SUDOKU_SIGNING_DIR"
+fi
+[[ -f "$signing_dir/workshop.p12" && -f "$signing_dir/pass" ]] || { echo 'Missing signing files' >&2; exit 1; }
+"$T/apksigner" sign --ks "$signing_dir/workshop.p12" --ks-pass file:"$signing_dir/pass" --out "$output" aligned.apk
 "$T/apksigner" verify --verbose "$output"
 "$T/aapt" dump badging "$output"|head -10

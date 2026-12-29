@@ -17,14 +17,15 @@ for(const e of Object.values(ex).flatMap(o=>[o,...o.more||[]])){
    rings++;
    for(const startTrue of [true,false]){
     const path=startTrue?step.path.slice().reverse():step.path;
+    const options={startTrue,als:path.some(v=>v.via==='ALS'),groups:step.id==='groupring'};
     const manual=[path[0]];
     for(const q of path.slice(1)){
-     const found=C.moves(manual,m,{startTrue}).find(w=>C.equal(w,q));
+     const found=C.moves(manual,m,options).find(w=>C.equal(w,q));
      assert(found,'cannot manually close '+step.id);manual.push(found);
     }
     const r=C.conclusion(manual,m,startTrue);assert(r.ring);
     assert.deepEqual(new Set(r.cuts.map(a=>a.join())),new Set(step.cuts.map(a=>a.join())));
-    const automatic=C.findRing(m,{startTrue,prefix:manual.slice(0,-1)});
+    const automatic=C.findRing(m,{...options,prefix:manual.slice(0,-1)});
     assert(automatic?.ring);check({...automatic,id:'autoRing'});
    }
  }

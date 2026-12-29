@@ -1,8 +1,33 @@
 # <img src="src/logo.svg" width="42" height="42" alt=""> 数独
 
-**[下载数独 1.0.5](https://github.com/ygxy3241-byte/shudugongfang/releases/tag/v1.0.5)**　[安卓 APK](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.5/Sudoku-1.0.5.apk)　[离线 HTML](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.5/Sudoku-1.0.5.html)　[Windows 测试版说明](windows/README.md)
+**[数独 1.0.6](https://github.com/ygxy3241-byte/shudugongfang/releases/tag/v1.0.6)**　[安卓安装包](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.6/Sudoku-1.0.6.apk)　[离线网页](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.6/Sudoku-1.0.6.html)　[增量更新](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.6/Sudoku-1.0.6-update.html)　[Windows 测试版说明](windows/README.md)
 
-安卓支持 Android 8.0 及以上版本。安装过 1.0.3 正式版或 1.0.4 个人版的用户可以直接更新，建议先在设置中导出进度。旧测试版使用独立包名，请先导出进度再在正式版中导入。[历史版本](https://github.com/ygxy3241-byte/shudugongfang/releases)仍可下载。
+安卓支持 Android 8.0 及以上。请先从「设置 → 本地数据与备份」导出进度。使用同一签名的 1.0.3 至 1.0.5 用户可直接覆盖更新，无需卸载。独立包名的早期测试版需要先导出存档，再在正式版导入。[历史版本](https://github.com/ygxy3241-byte/shudugongfang/releases)仍可下载。
+
+[下载《数独·链与环图解》PDF](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.6/Sudoku-1.0.6-guide.pdf) 可逐页查看 16 道例题，末页提供技巧速查。
+
+## 1.0.6 链与环专项
+
+1. 打开「更多 → 技巧库 → 链 → 链与环辨析」。先[比较链上使用的数字](previews/chain-numbers.png)，再看[首尾位置](previews/chain-ends.png)和[闭环时的真假](previews/chain-loops.png)。点示意图就能跟盘学习。
+2. 在「新游戏 → 链与环」选择技巧，点「从关键一步开始 → 提示」。候选默认不自动填满。讲解临时展示合法候选，能看每一段的理由，也可以切到反向推理。
+3. 实战中点「画图 → 找链 → 按类型找」，指定链或环的类型。已在盘面上高亮 3、4 时，还可以[只用这两个数找链](previews/chain-filter.png)。已经手画几段时会从当前节点继续，点「回退到节点」可改走另一条路。只有确认后才会删候选或填数，操作可以撤销。
+
+| 观察点 | 识别与结论 |
+| --- | --- |
+| 双数链与双值链 | 本项目把全链恰好出现两种数字称作双数链。双值链要求经过的每个格子都只有两个候选，整条链可以用到三种或更多数字。 |
+| 同数首尾与异数首尾 | AIC Ⅰ型两端同数，查共同可见格。AIC Ⅱ型两端异数且两格互见，检查另一端的数字能否从本格排除。[例题里为什么 I5 不能填 4](previews/chain-cross.png) |
+| 同格首尾 | AIC 例题 4 中，若 A5 不填 1，就会依次得到 A6 填 1、A6 不填 6、A5 填 6。A5 只能在 1 和 6 之间选择，因此排除 2。 |
+| 连续环 | 绕回原候选时真假不变，沿每条弱链检查与两端都冲突的候选。 |
+| 不连续环 | 绕回去时真假相反。两条弱链相接可删起点，两条强链相接可确定起点。异数断点还要看同格互斥的那一段。 |
+| 其他结构 | 包括区块环、待定数组环、远程数对和三维染色。三维染色可按 7 种推理规则切换例题。 |
+
+本版把 27 种技巧各增加 256 个关键步入口，其中一半取自十七数原题。新增的 6,912 个入口来自 1,499 道既有题的 1,958 个不同局面。同一个局面可能有多种推理方式。合并旧题后可选 31 类专项，共 14,350 个练习入口，每类至少有 128 道十七数原题。题库仍为 10,068 道，难度分和段位记录沿用旧版。
+
+## 安卓覆盖安装与增量更新
+
+先在「设置 → 本地数据与备份」中导出进度。已有同签名正式版或个人版时，直接打开完整的 `Sudoku-1.0.6.apk`，让系统执行更新。不要先卸载。
+
+保留了 1.0.5 正式版、1.0.5 个人版或 1.0.4 个人版的原始 APK 时，还可以在浏览器中打开 `Sudoku-1.0.6-update.html`，选择下载过的旧版 APK。页面会在本机核对输入文件、合并差异并验证新版 SHA-256。点击「保存新版 APK」后，打开保存的安装包，在系统提示中确认更新。该工具无需联网，也不读游戏存档。若手机只支持静态预览、找不到旧安装包或提示文件不匹配，可直接用完整 APK。
 
 ## 拍照和相册识别
 
@@ -98,7 +123,7 @@
 - 新开局、重开本题和进入下一题默认不标候选。继续旧局会保留手写笔记和这一局的候选模式。要让以后的新题都自动显示候选，可以打开「设置 → 新题自动标记候选数」。
 - 在新开的参考题中选中 1 和 2。[没有笔记时](previews/no-notes.png)只亮 5 个大数字，「同格」为 0。[只写了部分笔记时](previews/handwritten.png)，B7 写了 1、2，I7 写了 2、6，高亮只给这 4 个候选中的 1 和两个 2 上色，「同格」只框出 B7。切到画图仍保留手写笔记范围。
 - 找链支持强弱链、区块和 ALS。手动选点时最多枚举四格近锁定集，自动搜索时最多三格。自动续链尊重手选前缀和筛选条件，搜索长度和步数有限。未找到短链时可换起点。点击节点可以回退，成链后可切换工具继续画图。
-- 手机点左上角，桌面点「练习场」。每日 6 题。简单至困难各 500 关，专家 3,500 关，极端 1,750 关，深渊 2,500 关，7 个段位各 51 题，另有 100 道六宫格关卡。共 66 项技巧、183 个练习局面。
+- 手机点左上角，桌面点「练习场」。每日 6 题。简单至困难各 500 关，专家 3,500 关，极端 1,750 关，深渊 2,500 关，7 个段位各 51 题，另有 100 道六宫格关卡。共 78 项技巧、223 个教学例题。
 - 自定义题目支持点格录入、粘贴 81 位或 36 位字符串，0 或英文句点表示空格。拍照或上传图片后可以调整棋盘四角再识别，适合清晰的印刷题。请检查识别结果，尤其是阴影、手写数字和带批注的照片。图片只在本机处理。
 
 ## 进度、分享和备份
@@ -134,12 +159,16 @@ node test/rating.js
 node test/trails.js
 node test/extra.js
 node test/scan.js
+node test/patterns.js
+node test/chain-packs.js
 SCAN=1 BANK=1 node test/coach.js
 node test/guide-deep.js
 python3 test/independent.py
 mkdir -p scratch/screens
 node test/guide-ui.js 320 360 390 430 768 844 1440
 node test/guide-compat.js
+node test/chain-ui.js 390 320 1366
+node test/lesson-ui.js
 node test/entry.js
 node test/ranks.js
 node test/new-game.js
@@ -164,6 +193,8 @@ node test/download.js
 
 ## 资料与题源
 
+- 新版链和染色讲解还参考 [HoDoKu 的染色规则](https://hodoku.sourceforge.net/en/tech_col.php)、[SudokuWiki 的 AIC](https://www.sudokuwiki.org/Alternating_Inference_Chains) 和 [3D Medusa](https://www.sudokuwiki.org/3D_Medusa)。同一条链可以按数字种类、格内候选数目和端点关系同时归入多类。
+
 - 技巧规则参考 [HoDoKu](https://hodoku.sourceforge.net/en/techniques.php) 的[鱼形](https://hodoku.sourceforge.net/en/tech_fishfs.php)、[链与环](https://hodoku.sourceforge.net/en/tech_chains.php)、[ALS](https://hodoku.sourceforge.net/en/tech_als.php)、[唯一矩形](https://hodoku.sourceforge.net/en/tech_ur.php)和[融合待定数组](https://hodoku.sourceforge.net/en/tech_misc.php)，以及 [SudokuWiki 的 Almost Locked Pair](https://www.sudokuwiki.org/Almost_Locked_Pair)、[Cell Forcing Chains](https://www.sudokuwiki.org/Cell_Forcing_Chains)、[Sukaku Explainer 的规则说明](https://github.com/SudokuMonster/SukakuExplainer/tree/master/diuf/sudoku/solver/rules)和用户提供的技巧截图。中文解释和识别程序由本项目编写。
 - 第三方题库：专家、极端和深渊中的 3,086 道十七数题及额外参考题来自 Gordon Royle 的 17-clue collection，署名 Gordon Royle 与 The University of Western Australia，采用 [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)。其他题目包含本地生成题和 Sudoku Exchange 的公共领域题。见[完整来源与许可](THIRD_PARTY_NOTICES.md)。
 
@@ -174,3 +205,21 @@ node test/download.js
 在 Linux 下准备 Node.js 20、JDK 17、Python 3、OpenSSL、zip 和 Android SDK。设置 ANDROID_HOME，安装 platforms;android-35 和 build-tools;35.0.0 后运行 `bash android/build.sh`。输出 Sudoku.apk，支持 Android 8.0 及以上版本。第一次构建会在 scratch/sdk 下生成签名文件 workshop.p12 和密码文件 pass，请私下备份，切勿提交。不同签名无法直接覆盖安装，请先导出进度。
 
 本地运行 `TEST_APK=1 bash android/build.sh` 可构建独立测试版 `Sudoku-Workshop-Test.apk`。测试包名为 `cn.sudoku.workshop.offline.test`，不会覆盖原版存档。GitHub Actions 会生成网页和临时签名的测试 APK；不同云构建的签名可能不同，升级前请先导出进度。这不是正式签名升级包。网页版可将 public 目录部署到静态托管服务。
+
+### 维护新版专项和增量文件
+
+- `src/patterns.js` 查找满足指定端点、数字范围或闭环条件的证明。图中的候选节点可以是单个候选或一组候选。限制手画路径时，每一步都需要在当前候选图中成立。
+- `src/chain-ui.js` 负责对照图和找链选项。`src/chain-drills.json` 的每个条目记录难度编号、题目下标和推理步序。构建时在原专项列表之后追加。已收录的题目和原例题序号保持不变。
+- 可以依次运行 `node test/chain-curate.js`、`node test/chain-select.js` 和 `node test/chain-expand.js`，在 `scratch/chain-exercises/` 中生成样本和候选索引。人工确认后合并 `pools.json` 和 `extended.json`，再运行 `node test/patterns.js` 复核证明、`node build.js` 构建、`node test/chain-packs.js` 回放新旧专项。
+- 已有正式签名时，构建前可把 `SUDOKU_SIGNING_DIR` 指向存有 `workshop.p12` 和 `pass` 的私有目录，使用绝对路径。未提供签名文件时，显式指定的目录会使构建失败，以避免生成无法覆盖的版本。测试 APK 始终使用独立签名。任何对外分享的文件都不应包含签名密钥和密码。
+- 增量页面的构建工具另外使用 `pako@1.0.11` 和 `hash.js@1.1.7`，可在独立构建环境中安装这两个 Node 依赖。成品内嵌所需的浏览器代码和许可文本，无需用户安装任何依赖。把下列路径换成同一个应用的实际新旧签名 APK。源安装包的文件名应包含版本号。增量页只接受构建时提供的文件及校验值。
+
+```sh
+node android/make-update.js Sudoku.apk Sudoku-1.0.6-update.html ../Sudoku-1.0.5.apk ../Sudoku-1.0.5-personal.apk ../Sudoku-1.0.4-personal.apk
+node test/update.js Sudoku-1.0.6-update.html Sudoku.apk ../Sudoku-1.0.5.apk ../Sudoku-1.0.5-personal.apk ../Sudoku-1.0.4-personal.apk
+node test/upgrade.js Sudoku.apk ../Sudoku-1.0.5.apk ../Sudoku-1.0.5-personal.apk ../Sudoku-1.0.4-personal.apk ../Sudoku-1.0.3.apk
+APK_HTML=android/assets/index.html node test/chain-ui.js 390 320 1366
+APK_HTML=android/assets/index.html node test/lesson-ui.js
+```
+
+`test/update.js` 在断网的浏览器中比较重建 APK 与原始签名 APK 的全部字节。`test/upgrade.js` 用同一浏览器存储环境依次加载新旧 APK 内的页面，验证本地进度、填数、笔记、绘图、撤销和备份恢复。发布前仍应在安卓设备上验证系统安装流程。

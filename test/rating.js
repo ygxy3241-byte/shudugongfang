@@ -31,7 +31,7 @@ function validate(s,m,solution){
 const examples=require('../src/examples.json');
 for(const id of Object.keys(L.coeff).filter(k=>k!=='search')){
  const ex=examples[id];assert(ex,id);
- const items=[ex,...(ex.more||[])];if(L.coeff[id]>=3)assert.equal(items.length,id==='chainmixed'?4:3);
+ const items=[ex,...(ex.more||[])];if(L.coeff[id]>=3)assert.equal(items.length,id==='medusa'?7:id==='chainmixed'?4:3);
  for(const e of items){
   const m=S.candidates(S.array(e.p),e.remove),sol=S.solve(e.p).solution;
   validate(e.step,m,sol);assert.equal(e.step.id,id);

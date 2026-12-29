@@ -60,7 +60,7 @@ for(const [id,v] of Object.entries(examples)){
    }
  }
 }
-assert.equal(covered.size,66);
+assert.equal(covered.size,78);
 const p='900800700080060050004003000800000020070020500000600001300900000010070005008004600';
 const sol=S.solve(p).solution,base=S.array(p),mm=S.candidates(base);
 const step=L.nested(mm,sol);

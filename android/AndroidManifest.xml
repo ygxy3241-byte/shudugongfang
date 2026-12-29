@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.sudoku.workshop.offline" android:versionCode="7" android:versionName="1.0.5">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="cn.sudoku.workshop.offline" android:versionCode="8" android:versionName="1.0.6">
 <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
 <application android:label="数独" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:usesCleartextTraffic="false">
 <provider android:name="cn.sudoku.workshop.offline.MainActivity$CameraProvider" android:authorities="cn.sudoku.workshop.offline.photo" android:exported="false" android:grantUriPermissions="true"/>

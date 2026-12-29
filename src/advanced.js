@@ -2,6 +2,7 @@
    The solution is never an input to the pattern or chain searches. */
 function Advanced(S,C,L){
   const {table,bit,pop,digit,digits,combos}=S,{result,cutMask}=L;
+  const patterns=(typeof module!=='undefined'&&module.exports?require('./patterns'):Patterns)(S,C);
   const tab=m=>table(Math.sqrt(m.length)),union=(a,m)=>a.reduce((s,i)=>s|m[i],0);
   const fmt=(t,a)=>a.map(t.coord).join('、'),pairs=(a,d)=>a.map(i=>[i,d]);
   const key=(i,d)=>9*i+d-1,decode=id=>[Math.floor(id/9),id%9+1];
@@ -11,7 +12,8 @@ function Advanced(S,C,L){
     np2:3,direct3:3.1,fish2:3.2,hp2:3.4,fin2:3.4,sash2:3.5,np3:3.6,hp3:4,fish3:4,er:4,sky:4,xy:4.2,strong2:4.3,xyz:4.4,w:4.4,
     ur1:4.5,ur2:4.5,ur3:4.5,ur4:4.5,alp:4.5,fin3:4.6,sash3:4.7,sdc:5,fish4:5.4,sky3:5.4,fin4:5.5,wxyz:5.5,sash4:5.6,strong3:5.6,bug:5.6,bug2:5.7,vwxyz:6.4,uvwxyz:6.6,
     ringy:6.5,ringx:6.5,forcex:6.6,forcing:7,bicycle:7,chainmixed:7.2,chaingroup:7.3,ring:7.4,alsxz:7.5,ate:7.5,alsxy:8,chainals:8.1,blossom:8.2,cellchain:8.3,regionchain:8.4,
-    np4:4.5,hp4:5.4,kite:4,turbot:4.3,empty:4.3,wrap:4.6,trap:4.6,chainx:6.1,chainxy:6.2,cycle:6.8,search:10
+    np4:4.5,hp4:5.4,kite:4,turbot:4.3,empty:4.3,wrap:4.6,trap:4.6,chainx:6.1,chainxy:6.2,cycle:6.8,search:10,
+    ...patterns.coeff
   };
   function direct3(m){
     const t=tab(m);
@@ -383,18 +385,43 @@ function Advanced(S,C,L){
   }
   function chainResult(id,path,effect,t,startTrue=false){
     const head=C.name(path[0],t),tail=C.name(path.at(-1),t);
-    const title={chainx:'X-Chain · 单数链',chainxy:'XY-Chain · 双值链',chainmixed:'AIC · 交替推理链',chaingroup:'Grouped AIC · 组交替推理链',ringx:'Bidirectional X-Cycle · 双向 X 链',ringy:'Bidirectional Y-Cycle · 双向 Y 链',bicycle:'Bidirectional Cycle · 双向链',ring:'AIC Ring · 连续环',forcex:'Forcing X-Chain · 强制 X 链',cycle:'不连续环'}[id];
+    const title=patterns.titles[id]||{chainx:'X-Chain · 单数链',chainxy:'XY-Chain · 双值链',chainmixed:'AIC · 交替推理链',chaingroup:'Grouped AIC · 组交替推理链',ringx:'Bidirectional X-Cycle · 双向 X 链',ringy:'Bidirectional Y-Cycle · 双向 Y 链',bicycle:'Bidirectional Cycle · 双向链',ring:'AIC Ring · 连续环',forcex:'Forcing X-Chain · 强制 X 链',cycle:'不连续环'}[id]||C.type(path);
     let desc;
     if(effect.ring){
       const link=effect.edges[0].j;
       desc='强弱交替闭环，正向和反向推理都成立。每条弱链的两端恰有一个为真。'+C.name(path[link-1],t)+' 与 '+C.name(path[link],t)+' 互斥且至少一真，可排除同时与它们冲突的候选。';
-    }else if(effect.cycle)desc='假设 '+head+' 为'+(startTrue?'真':'假')+'，沿强弱链回到起点，反而得到它为'+(startTrue?'假':'真')+'。所以该候选必须'+(startTrue?'删除。':'成立。');
-    else desc='若 '+head+' 为假，沿强链（实线）和弱链（虚线）推出 '+tail+' 为真。首尾至少一端为真，可排除与两端都互斥的候选。';
+    }else if(effect.cycle)desc='假设 '+head+' 为'+(startTrue?'真':'假')+'，沿强弱链回到起点，反而得到它为'+(startTrue?'假':'真')+'。'+
+      (path[0].a.length===1?'所以该候选必须'+(startTrue?'删除。':'成立。'):startTrue?'所以组内这些候选全部排除。':'所以组内至少一处成立，可以排除同时看见整组的同数。');
+    else{
+      const list=[...new Set(path.map(v=>v.d))];
+      desc=(id==='chaindouble'?'全链只用 '+list.join(' 和 ')+'。':'')+'若 '+head+' 为假，沿强链（实线）和弱链（虚线）推出 '+tail+' 为真。首尾至少一端为真，'+
+        (patterns.families(path,t).includes('chaindiff')?'两格又互相看得见，因此可以交叉排除 '+L.describeCuts(effect.cuts,t)+'。':
+         patterns.families(path,t).includes('chainmixed')?'两端又在同一格，这格只能填 '+path[0].d+' 或 '+path.at(-1).d+'，其余候选都可以排除。':'可排除与两端都互斥的候选。');
+    }
     return result(id,title,desc,path.flatMap(v=>pairs(v.a,v.d)),effect.cuts,effect.place,{path,startTrue,...effect});
   }
 
+  function patternResult(id,hit,t){
+    if(!hit)return;
+    if(hit.path)return chainResult(id,hit.path,hit,t,hit.startTrue);
+    const {tint,cuts,cells,pair,rule,witness}=hit;
+    const color=i=>i?'绿色':'紫色';
+    let desc;
+    if(id==='remote'){
+      desc=fmt(t,cells)+' 都只剩 '+pair.join('、')+'，相邻两格必须取不同数字。共有 '+cells.length+' 格，首尾必定各取一种。看见首尾的格子两个数都不能填。';
+    }else{
+      const reason=rule===1?'同一格不能填两个数':rule===2?'同一个数在同一区域不能填两次':
+        rule===6?'会让 '+t.coord(witness.i)+' 没有数可填':rule===7?'会让'+t.label(witness.u)+' 无处放 '+witness.d:'';
+      desc='每对强链都恰好一真一假。紫色和绿色中恰好有一整组为真。'+
+        (witness.side!=null?'若'+color(witness.side)+'成立会出现矛盾，'+reason+'。这一色全部排除。':
+         '无论哪一色成立，'+L.describeCuts(cuts,t)+' 都会与它冲突，因此可以删除。');
+    }
+    return result(id,patterns.titles[id],desc,tint.flat(),cuts,null,hit);
+  }
+
   function analysis(m,solution){
-    let sets,net;
+    let sets,net,family;
+    const byShape=(id,options)=>patternResult(id,(family??=patterns.create(m)).find(id,options),tab(m));
     const als=()=>sets??=C.almost(m,4),links=()=>net??=network(m);
     const detect={
       direct3:()=>direct3(m),ur1:()=>L.uniqueRectangle(m),ur2:()=>L.moreRect(m,2),ur3:()=>ur3(m),ur4:()=>L.moreRect(m,4),
@@ -410,6 +437,7 @@ function Advanced(S,C,L){
       forcing:()=>L.forcing(m,solution)
     };
     function find(id){
+      if(Object.hasOwn(patterns.coeff,id)||id==='cycle')return byShape(id);
       if(detect[id])return detect[id]();
       if(['full','naked','hbox','hrow','hcol'].includes(id))return L.basics(m,id);
       if(['point2','point3','claim'].includes(id))return L.locked(m,id);
@@ -417,7 +445,8 @@ function Advanced(S,C,L){
       if(id==='trap'||id==='wrap')return L.coloring(m,id);
       if(/^[nh]p[234]$/.test(id))return L.subsets(m,+id[2],id[0]==='n'?'naked':'hidden')[0];
       if(/^(fish|sash|fin)[234]$/.test(id))return L.fish(m,+id.at(-1),!id.startsWith('fish'),id.slice(0,-1));
-      if(['chainx','chainxy','chainmixed','ringx','ringy','bicycle','ring','anyring','cycle','forcex'].includes(id))return links().find(id,18)||(['cycle','forcex'].includes(id)&&links().find(id,18,{startTrue:false})||undefined);
+      if(id==='ring')return links().find(id,18)||byShape(id);
+      if(['chainx','chainxy','chainmixed','ringx','ringy','bicycle','anyring','forcex'].includes(id))return links().find(id,18)||(id==='forcex'&&links().find(id,18,{startTrue:false})||undefined);
     }
     function first(ids){for(const id of ids){const step=find(id);if(step)return step}}
     function advanced(){
@@ -436,7 +465,7 @@ function Advanced(S,C,L){
       }
       return first(['chaingroup','alsxz','alsxy','chainals','blossom','ate','cellchain','regionchain','forcex','cycle','forcing']);
     }
-    return {find,advanced,first,links};
+    return {find,advanced,first,links,byShape};
   }
   function hint(m,solution){
     const easy=L.basics(m)||L.locked(m)||L.subsets(m,2)[0]||L.subsets(m,3)[0]||L.fish(m)||L.subsets(m,4)[0];
@@ -444,6 +473,6 @@ function Advanced(S,C,L){
     return analysis(m,solution).advanced()||L.fallback(m,solution);
   }
   const linkLength=s=>s.branches?Math.max(...s.branches.map(a=>a.length-1)):s.path?s.path.length-1:s.log?.length||0;
-  return {...L,coeff,network,analysis,hint,linkLength};
+  return {...L,coeff,network,analysis,hint,linkLength,patterns,chainResult};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=Advanced;

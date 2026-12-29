@@ -77,6 +77,7 @@ function renderCells(){
   if(step?.final&&step.place)painted[idOf(...step.place)]=['#087e58','#fff'];
   if(step?.fins)for(const i of step.fins)painted[idOf(i,step.fishDigit)]=['#bf5c19','#fff'];
   if(step?.sets)for(const [k,a] of step.sets.entries())for(const i of a)painted[idOf(i,step.d)]=[k?'#19976b':'#7753c9','#fff'];
+  if(step?.tint)for(const [k,a] of step.tint.entries())for(const [i,d] of a)painted[idOf(i,d)]=[colorInk[k],'#fff'];
   chainOptions=[];
   if(chain&&g.chain.length){
     chainOptions=C.moves(path,m,g.opts);
@@ -118,7 +119,7 @@ function renderCells(){
     else if(prefs.peers&&selected>=0&&t.sees[selected][i])cellClass+=' focus-peer';
     if(step?.unit!=null&&t.houses[i].includes(step.unit))cellClass+=' focus-peer';
     if(step?.focus?.includes(i))cellClass+=' important'+(view.kind==='pairs'?' found':'');
-    if(step?.conflict?.includes(i))cellClass+=' contradiction';
+    if(Array.isArray(step?.conflict)&&step.conflict.includes(i))cellClass+=' contradiction';
     if(trial)cellClass+=' simulated';
     let body='',desc='';
     if(d){
@@ -219,7 +220,8 @@ function chainControls(){
   const filters={all:'不限',same:'同数',house:'行列宫',cell:'格内',bivalue:'双值格'};
   const text=done?(effect.ring?(progress?'连续环闭合，检查每条弱链的共同可见候选':'连续环闭合，当前没有可删除的候选'):'矛盾环闭合，可查看推理结论'):!path.length?'选数字后点格子设为链首，先接'+(g.opts.startTrue?'弱链':'强链')+'。':
     (isTrue?'链尾为真（蓝），':'链尾为假（黄），')+(chainOptions.length?'点绿色的数接'+(isTrue?'弱链':'强链'):'暂无可接的'+(isTrue?'弱链':'强链')+'，可回退');
-  let s=numberPicks()+`<div class="spread chain-opts"><span class="chain-type">${C.type(path)}</span>
+  const kind=chainKind(path),caption=path.length?(L.patterns.short[kind]||C.type(path)):'按类型找';
+  let s=numberPicks()+`<div class="spread chain-opts">${act('shapeMenu','按类型找链','<span>'+safe(caption)+'</span>'+icon('down',13),'chain-type shape-choose','aria-haspopup="dialog"')}
   <div class="row">${checkBox('groups','区块',g.opts.groups)}${checkBox('als','ALS',g.opts.als)}
   <select id="chainFilter" aria-label="找链限制">${Object.entries(filters).map(([k,l])=>`<option value="${k}" ${g.opts.filter===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
   <p class="chain-help">${text}</p>`;

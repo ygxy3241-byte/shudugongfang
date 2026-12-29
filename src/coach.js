@@ -301,10 +301,67 @@ const Coach=((S,C,L)=>{
       }
       add('回到最初的候选','含有 '+fmt(cuts)+' 的搭配全部失败，所以这些候选都不能保留。','这里仅排除了必然引发矛盾的候选，未被排除的候选未必是最后答案。',{marks:notes(a).filter(([i,d])=>!cuts.some(([j,x])=>i===j&&d===x)),alt:cuts});
     }
+    function remotePair(){
+      const {cells,pair,tint,lines}=s,[x,y]=pair,a=cells[0],b=cells.at(-1);
+      const colors='紫色是一套填法，绿色是另一套填法。同一套里的数必须一起成立，暂时还不知道是哪一套。';
+      add('先找只剩 '+x+' 和 '+y+' 的格子',print(cells)+' 只剩这一对。沿线看，相邻两格都在同一行、同一列或同一宫。首尾却不能直接互相看见。',sets(cells)+'。多出第三个候选的格子不能当作这条链的一环。',{marks,lines,focus:cells});
+      add('从第一格的两种选择出发','先把 '+what(a,x)+' 标成紫色，把 '+what(a,y)+' 标成绿色。两种填法都要考虑。',colors,{tint:tint.map(v=>v.slice(0,1)),marks:notes([a])});
+      for(let k=1;k<cells.length;k++){
+        const i=cells[k-1],j=cells[k],h=scope(t,[i,j])[0];
+        const branch=([v,w])=>'若 '+coord(i)+' 填 '+v+'，'+coord(j)+' 就只能填 '+w+'。';
+        add('第 '+(k+1)+' 格要换一个数',coord(i)+' 和 '+coord(j)+' 同在'+label(h)+'，不能重复。'+branch([tint[0][k-1][1],tint[0][k][1]])+branch([tint[1][k-1][1],tint[1][k][1]]),
+          colors+'每次换到相邻的下一格，就交换两个数字。',{tint:tint.map(v=>v.slice(0,k+1)),marks:notes(cells.slice(0,k+1)),unit:h,lines:lines.slice(0,k),focus:[i,j],stage:'第 '+k+' 段'});
+      }
+      add('首尾一定各占一个数','走完 '+cells.length+' 格，交换了 '+(cells.length-1)+' 次。'+coord(a)+' 填 '+x+' 时 '+coord(b)+' 填 '+y+'，反过来也成立。','交换奇数次，两端取不同的数。若交换偶数次，首尾就相同，不能这样排除。',{tint,lines,marks,stage:'汇总'});
+      challenge('如果链上只有三个格子，还能这样删掉两种数吗？',['可以','不能'],1,'三格只交换两次，首尾相同。这里要找的是一条有偶数个格子的链。');
+      for(const i of cellsOf(cuts)){
+        const v=cuts.filter(([j])=>j===i);
+        add('核对 '+coord(i)+' 看得见哪两格',coord(i)+' 和 '+coord(a)+' 同在'+same(i,a)+'，和 '+coord(b)+' 同在'+same(i,b)+'。首尾合起来必占 '+x+' 和 '+y+'，所以排除 '+fmt(v)+'。','只检查本来存在的候选。看不见两端中任意一端的格子，不能用这条结论删数。',{tint,marks,alt:v,focus:[a,i,b],stage:'核对'});
+      }
+    }
+    function medusa(){
+      const {tint,lines,rule,witness:w}=s,color=['紫色','绿色'];
+      const printPair=([i,d])=>what(i,d),side=([i,d])=>tint[0].some(([j,x])=>j===i&&x===d)?0:1;
+      const describe=(a,b)=>a[0]===b[0]?'在同一格里只能填一个数':'在'+same(a[0],b[0])+'里不能重复填 '+a[1];
+      const premise='只用“恰好一真”的关系染色。双值格内的两个数、同一区域内一个数仅剩的两个位置，都满足这个条件。';
+      add('给互相牵动的候选染两色','从 '+printPair(lines[0][0])+' 开始，给它染紫色。遇到恰好一真一假的两个候选，就给另一端染相反的颜色。',premise+'普通的弱链只能保证不能同时成立，不能直接用于交替染色。',{marks:[lines[0][0]],tint:[[lines[0][0]],[]]});
+      const visible=[[lines[0][0]],[]];
+      for(const [k,[a,b]] of lines.entries()){
+        const [i,d]=a,[j,x]=b;
+        const u=i===j?undefined:scope(t,[i,j]).find(h=>loc(units[h],d).length===2);
+        const detail=i===j?coord(i)+' 只剩 '+d+' 和 '+x+' 两个候选。':label(u)+' 的 '+d+' 只能放在 '+coord(i)+' 或 '+coord(j)+'。';
+        visible[side(b)].push(b);
+        add('给 '+printPair(b)+' 染'+color[side(b)],detail+printPair(a)+' 是'+color[side(a)]+'，另一端一定取相反颜色。',premise+'每一步的颜色只表示与起点的关系，不表示已经确定了答案。',
+          {marks:[a,b],tint:visible.map(group=>group.slice()),lines:[lines[k]],unit:u,stage:'染色 '+(k+1)});
+      }
+      const net={tint,marks,lines};
+      add('现在只有两种可能','要么紫色 '+tint[0].length+' 项都成立，要么绿色 '+tint[1].length+' 项都成立。两种情况只可能发生一种。','每条连线两端都恰好一真。任选一个候选确定真假，整个连通的网络就都随之确定。',net);
+      challenge('可以用一条普通弱链给另一端染相反颜色吗？',['可以','不能'],1,'弱链的两端也可能都不成立，只有恰好一真才能确定对方的颜色。');
+      const reason=L.patterns.ruleNames[rule],stage='核对',target=cuts[0];
+      if(rule<=2){
+        const [a,b]=w.blockers,c=color[w.side];
+        add(reason,printPair(a)+' 和 '+printPair(b)+' 都是'+c+'。如果这一色为真，两个候选就要同时成立。可是'+describe(a,b)+'，所以'+c+'整组都必须排除。','同色候选共同进退。只要一对同色候选互斥，就能推翻整组，不限于眼前这两个。',{...net,stage,focus:cellsOf(w.blockers),unit:rule===2?scope(t,cellsOf(w.blockers))[0]:undefined});
+      }else if(rule<=5){
+        for(const [k,b] of w.blockers.entries()){
+          add('假如'+color[k]+'成立',printPair(b)+' 就会成立。它和 '+printPair(target)+' 冲突，因为'+describe(b,target)+'。','现在只检验一种颜色。两种情况都能挡住这个候选，才可以删。',{tint,marks:[b],alt:[target],focus:[b[0],target[0]],stage});
+        }
+        add(reason,'若紫色成立，'+printPair(w.blockers[0])+' 挡住它。若绿色成立，'+printPair(w.blockers[1])+' 挡住它。'+printPair(target)+' 无论如何都不成立。','这里没有确定哪一色成立。只排除同时受两色限制的那个候选。',{...net,alt:[target],focus:cellsOf([target,...w.blockers]),stage});
+      }else{
+        const c=color[w.side],where=rule===6?coord(w.i)+' 的候选':label(w.u)+' 中 '+w.d+' 的落点';
+        add('暂时假设'+c+'全部成立',where+' 只剩 '+(rule===6?options(w.i):print(cellsOf(w.targets)))+'。逐个检查能否保住至少一种选择。','这一步要考虑所有候选或所有落点，少看一个就无法证明矛盾。',{...net,alt:w.targets,stage,unit:w.u});
+        for(const [k,v] of w.targets.entries()){
+          const b=w.blockers[k];
+          add('检查 '+printPair(v),c+'的 '+printPair(b)+' 会让这个候选落空，因为'+describe(v,b)+'。','这只是暂时排除，用来检查假设会不会造成矛盾。',{tint,marks:[b],alt:[v],focus:[v[0],b[0]],stage});
+        }
+        add(reason,where+' 都会消失。'+(rule===6?'空格必须有数可填。':'每个区域都要有 '+w.d+'。')+'所以最初的假设不成立，应排除所有'+c+'候选。','撤回刚才的假设。橙色圈出的备选项只用来证明矛盾，真正删除的是导致矛盾的整组颜色。',{...net,alt:w.targets,stage,unit:w.u});
+      }
+    }
     function chains(){
       const routes=s.branches||[s.path],start=!!s.startTrue;
       const path=routes[0],first=path[0],last=path.at(-1),hasALS=path.some(v=>v.via==='ALS'),group=path.some(v=>v.a.length>1);
       const head=who(first,t),tail=who(last,t);
+      const kinds=s.branches?[]:L.patterns.families(path,t);
+      const chainDigits=unique(path.map(v=>v.d)),a=first.a[0],b=last.a[0];
       const term='候选数为真，表示在当前假设下这格填它。为假，表示不填它。这里只做推理，不动原盘。';
       const seen=new Set();
       if(s.branches){
@@ -320,10 +377,30 @@ const Coach=((S,C,L)=>{
         if(['sky','sky3','strong2','strong3','kite','empty','turbot'].includes(id)){
           title='先找数字 '+first.d+' 的两处落点';
           msg+='这两个位置必有一个要填 '+first.d+'。';
-        }else if(s.ring)msg+='这次要沿线推回起点，再检查环上的虚线。';
+        }else if(s.ring)msg+='这次要沿线推回同一个候选，再检查环上的虚线。';
         else if(s.cycle)msg+='沿链走一圈，看看会不会与假设矛盾。';
         else msg+='先看起点。如果'+say(first,false,t)+'，会逼出什么结果？';
         add(title,msg,term+' '+(hasALS?alsInfo:group?groupInfo:linksInfo),{marks:spots(first).concat(spots(sec)),unit:h,regions:sec.region?[sec.region]:[]});
+      }
+      if(id==='chaindouble'){
+        const changes=unique(path.filter((v,k)=>k&&v.d!==path[k-1].d).map(v=>v.a[0]));
+        add('沿链只追踪 '+list(chainDigits),'蓝圈是链上用到的两个数字。切换数字的位置是 '+print(changes)+'。看看哪些换数依靠双值格，哪些只是排除同格的另一个候选。','双数链限制整条链用到的数字种类。双值链限制每一格只有两个候选，全链却可以出现很多种数。这两种条件可以同时满足。',{marks:path.flatMap(spots),focus:changes});
+        challenge('某格还有第三个候选，可以在格内从“填一个”推出“不填另一个”吗？',['可以','不可以'],0,'同一格只填一个数。多出第三个候选也可以用弱链，但不能从排除一个直接推出另一个必填。');
+      }
+      if(id==='chaindiff'||id==='chainsame'){
+        const sameEnds=first.d===last.d;
+        add(sameEnds?'先认出相同的首尾数字':'先看首尾是不是邻格',sameEnds?
+          '起点 '+head+' 和终点 '+tail+' 都是 '+first.d+'。中途可以换数。待会要找同时看得见两端的格子。':
+          '起点是 '+head+'，终点是 '+tail+'。两个数字不同，但这两格同在'+same(a,b)+'。记住这个关系，最后要用到它。',
+          '首尾都接强链，中间强弱交替。如果起点不成立，就必须能沿线推到终点成立。'+(sameEnds?'这就是同数首尾的 AIC Ⅰ型。':'首尾可互见，即可检查另一端的数字能否出现在本格。'),
+          {marks:spots(first).concat(spots(last)),unit:sameEnds?undefined:scope(t,[a,b])[0]});
+      }
+      if(!s.branches&&s.cycle&&!s.ring){
+        const after=path[1],before=path.at(-2),turn=kinds.includes('loopturn');
+        const detail=turn?'首尾回到同一格，却涉及两个不同数字。把同格两数不能同时成立这条弱链也画出来，就能看见矛盾发生在哪里。':
+          start?'起点两侧都是弱链。先假设它为真，沿虚线排除下一点。':'起点两侧都是强链。先假设它为假，沿实线确定下一点。';
+        const lines=[[first,after],[before,last]].filter(pair=>pair.every(v=>v.a.length===1)).map(([u,v])=>[spots(u)[0],spots(v)[0],v.strong]);
+        add('找出不连续的位置',detail,'沿着环走，只有在 '+head+' 这里打破了强弱交替。连续环回到相同真假，不连续环回到相反真假。'+term,{marks:[...spots(before),...spots(first),...spots(after)],lines,focus:first.a});
       }
       if(group){
         const node=path.find(v=>v.a.length>1);
@@ -351,7 +428,7 @@ const Coach=((S,C,L)=>{
         add('对照每一条分支','所有 '+routes.length+' 种情况都推到同一件事，'+summary+'。无论实际是哪种情况，这个结论都不会变。',routes.map((p,j)=>'分支 '+(j+1)+' 假设'+say(p[0],true,t)+'，推出'+say(p.at(-1),p.at(-1).strong,t)+'。').join(''),{marks:routes.flatMap(p=>spots(p[0])),alt:spots(end),stage:'汇总'});
       }else if(s.ring){
         const n=(path.length-1)/2;
-        add('为什么闭合后还能删数','绕一圈回到了同一个候选，真假没变。选任意一段虚线，两端不能都真。若一端为假，沿环的另一边从实线开始推，最后会推出另一端为真。于是两端恰好一真。','也可以直接计数。环上 '+(2*n)+' 个节点由 '+n+' 条强链两两配对，至少有 '+n+' 个真。换成 '+n+' 条弱链配对，又至多有 '+n+' 个真。所以每条弱链都必须恰好有一个真。若一个节点代表一组位置，就把整组算作一个节点。',{marks:path.flatMap(spots),path,startTrue:start,stage:'闭环'});
+        add('为什么闭合后还能删数','任意一段虚线的两端不能都真。若一端为假，从实线沿环绕到另一端，必然推得它为真。所以两端恰好一真。','绕一圈回到同一个候选，真假没变。也可以直接计数。环上 '+(2*n)+' 个节点由 '+n+' 条强链两两配对，至少有 '+n+' 个真。换成 '+n+' 条弱链配对，又至多有 '+n+' 个真。所以每条弱链都必须恰好有一个真。若一个节点代表一组位置，就把整组算作一个节点。',{marks:path.flatMap(spots),path,startTrue:start,stage:'闭环'});
         challenge('闭环后，每段弱链为什么能用来删数？',['两端都为假','两端恰好一个为真'],1,'弱链本身只保证至多一个为真。闭环从另一侧补上至少一个为真，合起来才是恰好一个。');
         for(const [k,e] of s.edges.entries()){
           const u=path[e.j-1],v=path[e.j],target=e.cuts,[i,d]=target[0];
@@ -362,12 +439,26 @@ const Coach=((S,C,L)=>{
         }
       }else if(s.cycle||C.equal(first,last)){
         const intro='起初假设'+say(first,start,t)+'，沿链却得出'+say(last,!start,t)+'。同一个候选不能既真又假，所以假设不成立。';
-        add('回到起点时出现矛盾',intro+'因此'+say(first,!start,t)+'。','前面每次推理都用的是必然成立的规则。只有最初的假设尚未证实，因此发生矛盾时要推翻那个假设。',{marks:spots(first),stage:'反证'});
+        const turn=kinds.includes('loopturn');
+        const explanation=turn?'在格子的写法里，这个断点是一强一弱、数字不同。把同格互斥画成虚线，就能看到同一候选处有两条虚线。':
+          start?'两条虚线在起点相接。假设它为真却推出假，所以要删去它。':'两条实线在起点相接。假设它为假却推出真，所以起点成立。';
+        add('回到起点时出现矛盾',intro+'因此'+say(first,!start,t)+'。',explanation+'前面每次推理都是必然的。遇到矛盾时，要推翻的是最初的假设。',{marks:spots(first),stage:'反证'});
+        challenge('推翻起点的假设后，应该怎么做？',['排除起点','确定起点成立'],start?0:1,explanation);
         if(!start&&first.a.length>1&&cuts.length)cover(first.a,first.d);
       }else{
         add('起点和终点至少有一端成立','如果'+say(first,false,t)+'，刚才已推出'+say(last,true,t)+'。如果起点原本就成立，那它自己已经满足条件。两种情况都不会让两端同时落空。','我们只证明了“至少一个”，没有断言一定是哪一个，也不需要判断两端能否同时成立。'+(group?groupInfo:''),{marks:[...spots(first),...spots(last)],stage:'汇总'});
         challenge('如果有个候选一旦成立就会让首尾都为假，该怎么办？',['保留','排除'],1,'首尾至少有一端为真，所以与两端都冲突的候选不可能成立。');
-        if(cuts.length){
+        if(kinds.includes('chaindiff')){
+          for(const [i,d] of cuts){
+            const [own,other]=i===a?[first,last]:[last,first],j=other.a[0];
+            const reason=coord(i)+' 若填 '+d+'，同格就放不下 '+own.d+'。它又与 '+coord(j)+' 同在'+same(i,j)+'，还会让 '+coord(j)+' 不能填 '+d+'。这样两端都不成立，产生矛盾。';
+            add('交叉检查 '+what(i,d),reason,'如果 '+who(own,t)+' 成立，同格不能再填 '+d+'。如果 '+who(other,t)+' 成立，'+coord(i)+' 也不能重复填 '+d+'。这两种情况已经覆盖了全部可能。',{marks:[...spots(first),...spots(last)],alt:[[i,d]],unit:scope(t,[i,j])[0],stage:'核对'});
+          }
+          if(cuts.length===1){
+            const [i]=cuts[0],j=i===a?b:a,d=i===a?first.d:last.d;
+            add('另一边还要删吗？',what(j,d)+' 已经不在候选里，所以这次只删 '+fmt(cuts)+'。','异数链最多有两个交叉删数。只有实际存在的候选需要划掉。',{marks:spots(first).concat(spots(last)),alt:cuts,stage:'核对'});
+          }
+        }else if(cuts.length){
           const [i,d]=cuts[0],oneCell=first.a.length===1&&last.a.length===1&&first.a[0]===last.a[0];
           const why=oneCell?'同一个格子只能填一个数。'+coord(i)+' 如果填 '+d+'，就既不能填 '+first.d+'，也不能填 '+last.d+'。可是刚才已经证明这两个数至少有一个成立。':'若 '+coord(i)+' 填 '+d+'，'+head+' 和 '+tail+' 就都不能成立。这与刚才的结论冲突。';
           add('拿 '+what(i,d)+' 来验证',why+(cuts.length>1?'其余橙圈同理。':''),chooseWhy(first,last,cuts),{marks:[...spots(first),...spots(last)],alt:cuts,stage:'核对'});
@@ -454,7 +545,9 @@ const Coach=((S,C,L)=>{
       add('只剩一种能完成整盘的选择',coord(i)+' 的其他候选都不能完成本题。已验证这道题有唯一解，剩下的候选就是这格的值。','可以回到前一步，点“展开推演”逐条核对矛盾。',{marks:notes([i])});
     }
     if(id==='argument')return argument();
-    if(s.path)chains();
+    if(id==='remote')remotePair();
+    else if(id==='medusa')medusa();
+    else if(s.path)chains();
     else if(s.log||s.trials)force();
     else if(id==='search')exhaustive();
     else if(id==='direct3'||/^[nh]p[234]$/.test(id))subset();
@@ -474,7 +567,7 @@ const Coach=((S,C,L)=>{
     else if(['point2','point3','claim'].includes(id))locked();
     else base();
     const closing=place?'这一步只确定这一格。':cuts.length?'只划掉红线标出的候选，不会填入这些数字。':'可以返回盘面继续寻找下一步。';
-    const finish=add('回到原盘',assertion,closing+'在你确认之前，原盘和手写笔记都不会改变。',{stage:'结论',marks:s.path||s.log||s.trials?[]:marks,cuts,place,focus:place?[place[0]]:cellsOf(cuts),unit:s.unit,final:true});
+    const finish=add('回到原盘',assertion,closing+'在你确认之前，原盘和手写笔记都不会改变。',{stage:'结论',marks:s.path||s.log||s.trials||s.tint?[]:marks,cuts,place,focus:place?[place[0]]:cellsOf(cuts),unit:s.unit,final:true});
     if(place)finish.marks=[place];
     if(s.log||s.trials)finish.text+='推演中的临时数字已全部撤回。';
     return {id,frames,assertion,title:s.title};

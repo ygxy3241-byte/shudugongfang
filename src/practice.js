@@ -1,5 +1,7 @@
 /* Choose by tier, target score or a proof found on a full 17-clue grid. */
-const practiceSkills=['chainmixed','ring','chaingroup','chainxy','chainx','alsxz','alsxy','chainals','cellchain','regionchain','forcing','blossom','vwxyz','uvwxyz'];
+const practiceSkills=['chaindouble','chaindiff','ring','cycle','loopweak','loopstrong','loopturn',
+  'chainx','chainxy','chainsame','remote','chainmixed','ringx','ringy','bicycle','chaingroup','groupring','groupcycle',
+  'medusa','alsxz','alsxy','chainals','alsring','alscycle','forcex','cellchain','regionchain','forcing','blossom','vwxyz','uvwxyz'];
 function openPractice(k,band=0,only17=!band&&(k===5||k===7)){
   meta.lastTier=k;
   start(infoLevel('practice',k,0,dayKey(),band,only17));
@@ -42,17 +44,17 @@ function specialMenu(id,back,fixed=null,only17=false){
   const lookup=([k,i])=>bank[k][i][0];
   const fresh=pool.filter(n=>!recent.has(lookup(n))),choices=fresh.length?fresh:pool.filter(n=>lookup(n)!==(g.info.origin||g.info.p));
   const pick=fixed??(choices.length?choices[Math.floor(Math.random()*choices.length)]:pool[0]);
-  const [k,index]=pick,[p,score]=bank[k][index];
+  const [k,index,targetStage]=pick,[p,score]=bank[k][index];
   const begin=skip=>{
-    const info={p,score,level:k,index,id:'free-'+uid(),mode:'practice',label:names[k],target:id,only17,grade:ratingVersion};
+    const info={p,score,level:k,index,id:'free-'+uid(),mode:'practice',label:names[k],target:id,targetStage,only17,grade:ratingVersion};
     if(!skip){start(info);return}
-    const stage=Rating.replay(p,trails.rows[k][index],trails.names,id);
+    const stage=Rating.replay(p,trails.rows[k][index],trails.names,targetStage||id);
     if(!stage)return message('这道题的推理顺序已改变，请换一题');
     start({...info,...stage,id:'drill-'+uid(),origin:p,mode:'drill',label:'专项练习',score:0});
     message('已到关键一步，点“提示”查看推理');
   };
   modal('special',lessonName(id),()=>'<div class="spread"><span class="tag">'+clueCount(p)+' 数 · '+names[k]+' '+score+' 分</span>'+callSm(()=>specialMenu(id,back,null,only17),'换一题','reset','blue')+'</div>'+
-    '<p class="prose">'+tips[id]+'</p>'+tiles([
+    '<p class="prose">'+tips[id]+'</p>'+(targetStage?'<p class="sm dim">关键一步按当前候选识别目标技巧。整题有多种走法，自己先删数后可能会绕过它。</p>':'')+tiles([
       tile(()=>begin(false),'从完整题面开始','独立解题，提示会按逻辑顺序给出','puzzle'),
       tile(()=>begin(true),'从关键一步开始','保留此前的推理删数，自行开启候选','quick'),
       tile(()=>lesson(id,0,()=>specialMenu(id,back,pick,only17)),'先看分步例题','观察、推理，再验证结论','book')]),{back});

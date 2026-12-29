@@ -71,7 +71,9 @@ const Rating=((S,L)=>{
       if(n===row.length)break;
       const [type,,...codes]=row[n],id=names[type];
       if(visit)visit(id,a,m,codes);
-      if(id===goal){
+      // Alternative training patterns can occupy the same position without
+      // modifying the original deduction used for grading.
+      if(id===goal||n===goal){
         const remove=S.candidates(a).map((raw,i)=>raw&~m[i]);
         return {p:a.join(''),remove};
       }

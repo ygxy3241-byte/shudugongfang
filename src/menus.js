@@ -254,16 +254,21 @@ function settings(){
 function selectChainNode(options){
   modal('node','选择链节点',()=>'<p class="dim sm">同一候选可以表示单点，也可以代表组内至少有一处成立。</p>'+tiles(options.map(v=>tile(after(()=>chainMove(v)),C.name(v,t),v.via==='ALS'?'近锁定集 '+v.region.map(t.coord).join('、'):v.via|| (v.a.length===1?'单个候选':'组合候选'),'chain'))));
 }
-function chainHelp(){
+function chainHelp(back=null){
   modal('chainHelp','找链说明',()=>`<div class="stack prose"><p><b>起点</b>　选数字再点一个含它的格子。默认假设链首为假。选点前可点“链首为假”切换为真，尝试从弱链出发构造矛盾环。</p>
+    <p><b>按类型找</b>　点找链区左边带下拉箭头的按钮，可指定双数链、异数链或各类环。先点几步再打开，它会沿着已有路径继续找。也可勾选「只用」限制为当前高亮的数字。</p>
+    <p><b>双数与双值</b>　双数链限制全链只出现两种数字。双值链限制每格只有两个候选，不限制数字种类。</p>
+    <p><b>异数链</b>　首尾异数、两格互见且至少一端为真。可以交叉检查另一端的数字在本格能否排除。</p>
+    <p><b>同格首尾链</b>　首尾回到同一格的不同候选，且至少一个为真。这一格就只能填这两个数之一。可用「技巧库 → AIC → 例题 4」练习。</p>
     <p><b>强链</b>　黄色节点为假，点绿色候选可推出下一点为真。实线连接强链。</p>
     <p><b>弱链</b>　蓝色节点为真，绿色候选与它互斥。虚线连接弱链。</p>
     <p><b>连续环</b>　当强弱交替的链回到起点，且起点真假不变，环上每条弱链的两端恰有一个成立。点“找环”可自动找环，也能沿已选路径继续。点“可删”后可逐步看链。</p>
+    <p><b>不连续环</b>　回到起点时真假颠倒。双弱断点能删数，双强断点能填数。同格异数也能通过格内弱链回到原候选。</p>
     <p><b>区块</b>　可把同一行或列与宫交叠处的候选合成一个节点。蓝色表示其中至少一个为真。</p>
     <p><b>ALS</b>　同一区域内 N 个空格合计有 N+1 种候选。本工具会枚举最多四格的近锁定集，自动搜索时最多三格。</p>
     <p><b>结论</b>　若从假推到真，两端至少有一个为真，同时看见两端的同数可删。若从真出发回到同一节点且为假，就能删去起点。</p>
     <p><b>保留标记</b>　点已选节点可回退。连好两点后可切换到画线、笔记、格子或填数继续标注。点“重新选点”只清除链。</p></div>
-    <div class="modal-action">在参考题上，先选 1，点 C9，再点 B7 的绿色 1。此时 I7 和 B 列部分格子会出现下一步标记。</div>`,{width:482});
+    <div class="modal-action">在参考题上，先选 1，点 C9，再点 B7 的绿色 1。此时 I7 和 B 列部分格子会出现下一步标记。</div>`,{back,width:482});
 }
 function help(back=null){
   const content=[
@@ -388,6 +393,8 @@ function readBackup(data){
     if(info.only17!=null)guard(typeof info.only17==='boolean');
     if(info.sourceIndex!=null)guard(Number.isInteger(info.sourceIndex)&&info.sourceIndex>=0&&bank[info.level]?.[info.sourceIndex]?.[0]===info.p);
     if(info.target)guard(typeof info.target==='string'&&Object.hasOwn(packs,info.target));
+    if(info.targetStage!=null)guard(Number.isInteger(info.targetStage)&&info.targetStage>0&&
+       packs[info.target]?.some(([k,j,n])=>k===info.level&&j===info.index&&n===info.targetStage));
     if(info.origin!=null)guard(info.mode==='drill'&&typeof info.origin==='string');
     if(info.mode==='lesson')guard(Object.hasOwn(examples,info.lessonId)&&!!exampleFor(info)&&(!info.variant||Number.isInteger(info.variant)));
     if(info.mode==='drill'){

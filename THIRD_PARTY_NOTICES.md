@@ -21,3 +21,11 @@
 
 - 数字索引对应上方 Gordon Royle 与 The University of Western Australia 的同一份 CC BY 2.5 快照中的原始行号，从 1 开始计。共新增 1,725 道十七数题，专家 1,649 道、极端 72 道、深渊 4 道。保留原题面，重新筛选、验解、评分和记录步骤。
 - 字符串索引指向 Sudoku Exchange Puzzle Bank 的公共领域题面，格式为文件名与题号，共 4,275 道。
+
+## 可选的离线增量更新页
+
+`android/make-update.js` 在打包时将以下依赖和相应许可证内嵌到增量更新 HTML 中。游戏本身的 HTML 和 APK 不依赖这些库。
+
+- [pako](https://github.com/nodeca/pako) 1.0.11 处理 DEFLATE 压缩，采用 MIT 和 zlib 许可。
+- [hash.js](https://github.com/indutny/hash.js) 1.1.7 采用 MIT 许可。在 Web Crypto 不可用的本地页面中校验新旧文件的 SHA-256。构建工具只打包所需的 SHA-256 和工具模块，并调整了浏览器内的模块引用。
+- [inherits](https://github.com/isaacs/inherits) 和 [minimalistic-assert](https://github.com/indutny/minimalistic-assert) 采用 ISC 许可，供上述浏览器模块使用。

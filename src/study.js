@@ -3,9 +3,10 @@ const courses=[
   ['中级',['point2','point3','claim']],
   ['高级',['np2','direct3','fish2','hp2','fin2','sash2','np3','hp3','fish3','er','sky','xy','strong2','xyz','w','kite','turbot','empty']],
   ['进阶',['ur1','ur2','ur3','ur4','alp','fin3','sash3','sdc','fish4','sky3','fin4','wxyz','sash4','strong3','bug','bug2','vwxyz','uvwxyz','np4','hp4','wrap','trap']],
-  ['链',['ringy','ringx','forcex','forcing','bicycle','chainmixed','chaingroup','ring','alsxz','ate','alsxy','chainals','blossom','cellchain','regionchain','chainx','chainxy','cycle']]
+  ['链',['chainx','chaindouble','chainxy','remote','chainsame','chaindiff','chainmixed','ring','cycle','loopweak','loopstrong','loopturn','ringx','ringy','bicycle','chaingroup','groupring','groupcycle','forcex','forcing','medusa','alsxz','ate','alsxy','chainals','alsring','alscycle','blossom','cellchain','regionchain']]
 ];
 const titles={
+  ...L.patterns.titles,
   point2:'区块排除 · 宫内两格',point3:'区块排除 · 宫内三格',claim:'区块排除 · 行列指向宫',
   np2:'显性数对',direct3:'直观三数组',fish2:'X-Wing · X 翼',hp2:'隐性数对',fin2:'Finned X-Wing · 鳍形 X 翼',sash2:'Sashimi X-Wing · 退化 X 翼',
   fish3:'Swordfish · 剑鱼',fish4:'Jellyfish · 水母',fin3:'Finned Swordfish · 鳍剑鱼',sash3:'Sashimi Swordfish · 退化剑鱼',fin4:'Finned Jellyfish · 鳍水母',sash4:'Sashimi Jellyfish · 退化水母',
@@ -17,9 +18,28 @@ const titles={
   alsxz:'ALS-XZ · 待定数组 XZ 法则',alsxy:'ALS-XY-Wing · 待定数组翼',chainals:'ALS Chain · 待定数组链',
   cellchain:'Cell Chains · 单元格强制链组',regionchain:'Region Chains · 区域强制链组'
 };
-const aliases={np2:'显性2数对',hp2:'隐性2数对',np3:'显性3数对',hp3:'隐性3数对',direct3:'直观3数对',np4:'显性4数对',hp4:'隐性4数对',
+const aliases={chaindouble:'双数字链 两数链 两数字链 二数链 双数强弱链 Double Digit Chain',
+   chainxy:'双数链 双候选链 双值格链 Y链 Bivalue Chain',chainmixed:'异数链 多数链 多数字链 混合链 强弱链 同格首尾链 首尾同格 AIC',
+   chainsame:'AIC1 AIC I 型 AIC Type 1 同数链 同数端点',chaindiff:'AIC2 AIC II 型 AIC Type 2 异数强弱链 异数头尾 交叉删数',
+   chainx:'同数链 单数字链 X链',remote:'远对 遥对 远端数对 遥远数对 远程数对链',medusa:'3D 染色 美杜莎 三维着色 多数字染色',
+   loopstrong:'强强断点 双强环 不连续环',loopweak:'弱弱断点 双弱环 不连续环',loopturn:'强弱断点 异数不连续环',
+   ring:'连续回路 连续圈 Nice Loop AIC Loop',cycle:'非连续环 断环 非连续回路 Discontinuous Nice Loop',
+   groupring:'分组连续环 Grouped AIC Ring',groupcycle:'分组不连续环 Grouped Nice Loop',alsring:'待定数组连续环',alscycle:'待定数组不连续环',
+   np2:'显性2数对',hp2:'隐性2数对',np3:'显性3数对',hp3:'隐性3数对',direct3:'直观3数对',np4:'显性4数对',hp4:'隐性4数对',
    bug:'二向值坟墓1 二向值坟墓变型1 二向值坟墓类型1 BUG1',bug2:'二向值坟墓2 二向值坟墓变型2 BUG2',sky:'摩天楼2数组',sky3:'摩天楼3数组',strong2:'强链2数组',strong3:'强链3数组',fish4:'水怪',chainals:'ALS 链',sdc:'融合待定数组',alsxz:'近锁定集'};
 const tips={
+  chaindouble:'全链只用两种数字。沿行、列、宫连接同数，在同一格切换数字。双值格可以从排除一个推到另一个必填，多值格只能从确定一个推到排除另一个。最后检查首尾。',
+  chaindiff:'首尾在两格，数字不同，两格要互相看得见。以强链开始和结束，推出首尾至少一真。在起点格检查终点的数，再到终点格检查起点的数。只删实际存在的交叉候选。',
+  chainsame:'首尾是同一个数字，中间可以换数。首尾都接强链。如果起点为假，终点就为真。找同时能看见两个端点的格子，删去这个数字。',
+  remote:'找至少四个只剩同一对候选的格子，依次让相邻两格看得见。格数为偶数时，首尾各占一个数。链外同时看见两端的格子，这两个数字都不能填。',
+  loopweak:'两条弱链在同一候选处相接。先假设它为真，沿虚线、实线交替走，回到起点却变成假。这一候选可以删除。',
+  loopstrong:'两条强链在同一候选处相接。先假设它为假，沿实线、虚线交替走，回到起点却变成真。这个候选必须填入。',
+  loopturn:'从一格的某个数出发，沿环回到同一格的另一个数。若原假设迫使两数同格成立，就用格内互斥补上最后一条弱链，排除最初假设的数字。',
+  groupring:'把行、列与宫交叠处的同数候选合成一组。强弱交替回到原节点，每条虚线恰好一真。目标必须与该段两端的所有位置都冲突。',
+  groupcycle:'沿途允许用一组位置表示某个数字至少出现一次。回到起点时若真假相反，就推翻起点假设。一个组为真时，仍不能指定组内的某一格。',
+  alsring:'找同一区域中 N 格、N+1 种数的待定数组。排除其中一种数，剩下每一种就都得出现。用这个强关系接成连续环，再逐条检查虚线能删哪些数。',
+  alscycle:'用待定数组把一个数字的缺席推到另一个数字必须出现。若沿强弱链回到原候选并推翻初始假设，按断点的真假决定填数或删数。',
+  medusa:'在双值格内换数，或沿某数在同一区域仅剩的两处位置换格，每次切换颜色。同色一起成立或一起排除。检查同色冲突、两色夹击，以及一种颜色是否会排空一格或一个区域。',
   direct3:'寻找仅能落在三格里的三个数。先在脑中锁定三格，如果能使另一行、列或宫的某个数字只剩一个落点，就可以直接填数。',
   sash2:'去掉鳍后，标准 X 翼的四角会缺一个。分鳍成立和不成立两种情况，只有两种情况下都冲突的候选才能删除。',
   sash3:'先圈出三条基线、三条覆盖线和同宫的鳍。假设鳍全为假，某条线只剩一个候选。排除既受鱼形限制又能看到全部鳍的目标。',
@@ -81,10 +101,10 @@ const tips={
   alsxz:'近锁定集有 N 格和 N+1 种候选。两组的某个共享数字若无法同时成立，另一个共享数字就不能在两组中同时缺席。',
   chainx:'只用一种候选数。起点为假时沿强链得到真，再沿弱链得到假，交替走到一个为真的终点。',
   chainxy:'利用双值格内的强链，以及格与格之间同数的弱链。若首尾同数，则与两端都互斥的同数可以排除。',
-  chainmixed:'交替推理链可以同时使用格内和区域中的强弱关系。实线从假推真，虚线从真推假。',
+  chainmixed:'交替推理链可以同时使用格内和区域中的强弱关系。实线从假推真，虚线从真推假。例题 4 的首尾落在同一格，能删掉这格里的其他候选。',
   chaingroup:'行列与宫交叠处的一组候选可以作为一个逻辑节点。该节点为真，表示组中有一个位置成立。',
   chainals:'若一个近锁定集缺少其中一种候选，就必须包含其余所有候选。两组候选命题之间因此具有强关系。',
-  cycle:'从假设出发，沿强弱链回到相反的结论。若假设为假却能推出它为真，该候选就必须成立。',
+  cycle:'回到同一候选时，若真假与起点相反，就要推翻原假设。双弱断点可删数，双强断点能填数。首尾同格异数时，别忘了补上格内互斥的弱链。',
   forcing:'试作一个假设，只沿确定的推论前进。一旦某格没有候选，或某区域找不到必需数字，原假设即被推翻。'
 };
 function lessonName(id){
@@ -98,9 +118,9 @@ function study(tab=0,back=null,query=''){
     <div class="spread"><span class="sm dim">已学习 ${meta.learned.length} / ${Object.keys(examples).length} 项</span>
       ${callBtn(()=>quiz(open),'技巧测验','medal','secondary small')}</div>
     ${bar(meta.learned.length,Object.keys(examples).length)}
-    <input type="search" placeholder="搜索技巧，如数对、X-Chain、ALS" id="studySearch" value="${safe(query)}" autocomplete="off" aria-label="搜索技巧">
+    <input type="search" placeholder="搜索技巧，如双数链、异数链、环" id="studySearch" value="${safe(query)}" autocomplete="off" aria-label="搜索技巧">
     ${segments(courses.map(a=>a[0]),tab,i=>study(i,back))}
-    ${tab===4&&!query?callBtn(()=>guideLesson(createGuide(examples.chainmixed.more[2]),()=>lesson('chainmixed',0,open,3)),'强弱链入门 · 跟盘学三段推理','bulb','secondary intro-link'):''}
+    ${tab===4&&!query?'<div class="chain-lessons">'+callBtn(()=>guideLesson(createGuide(examples.chainmixed.more[2]),()=>lesson('chainmixed',0,open,3)),'强弱链入门 · 跟盘学三段推理','bulb','secondary intro-link')+callBtn(()=>chainMap(open),'链与环辨析','chain','secondary intro-link')+'</div>':''}
     ${grouped.length?tiles(grouped.map(id=>tile(()=>lesson(id,0,open),lessonName(id),'难度系数 '+L.coeff[id].toFixed(1)+'　·　'+(1+(examples[id].more?.length||0))+' 道例题',meta.learned.includes(id)?'check':tab===4?'chain':'book',meta.learned.includes(id)?'已学':''))):empty('search','没有找到相关技巧')}`,
     {back,width:510,onopen:()=>{
       const el=$('#studySearch');let composing=false;
@@ -116,6 +136,7 @@ function demoBoard(ex,phase=1){
   if(s.path)for(const [j,v] of s.path.entries())for(const id of C.ids(v))nodeColors.set(id,C.truth(j,s.startTrue)?'#2479dd':'#ffbf27');
   if(s.fins)for(const i of s.fins)nodeColors.set(key(i,s.fishDigit),'#bf5c19');
   if(s.sets)s.sets.forEach((a,j)=>a.forEach(i=>nodeColors.set(key(i,s.d),j?'#19976b':'#7753c9')));
+  if(s.tint)s.tint.forEach((a,j)=>a.forEach(([i,d])=>nodeColors.set(key(i,d),colorInk[j])));
   const txt=(x,y,d,sz,c,weight=400)=>`<text x="${num(x)}" y="${num(y+sz*.34)}" text-anchor="middle" font-size="${sz}" font-weight="${weight}" fill="${c}">${d}</text>`;
   let out='';
   for(const d of tab.nums)out+=txt(-.21,d-.5,d,.28,'var(--mid)')+txt(d-.5,tab.n+.24,String.fromCharCode(d+64),.28,'var(--mid)');
@@ -133,9 +154,12 @@ function demoBoard(ex,phase=1){
     }
   }
   if(s.path&&phase)out+=chainSVG(s.path,tab);
+  if(s.lines&&phase)out+=linksSVG(s.lines,tab);
   if(s.connection&&phase)out+=chainSVG(s.connection,tab);
   if(s.unit!=null&&phase)out+=regionOutline(tab.units[s.unit],'var(--blue)',false,tab);
-  if(s.conflict)for(const i of s.conflict)out+=regionOutline([i],'var(--bad)',false,tab);
+  // The solver stores a contradiction descriptor. Only a replay frame
+  // identifies the cells to outline on its temporary board.
+  if(Array.isArray(s.conflict))for(const i of s.conflict)out+=regionOutline([i],'var(--bad)',false,tab);
   if(s.regions&&phase&&!s.path)out+=s.regions.map((a,j)=>regionOutline(a,['#069779','#8756c8','#da8b21','#2c71d4'][j],true,tab)).join('');
   if(phase===2&&s.place)out+=regionOutline([s.place[0]],'var(--good)',false,tab);
   return `<svg class="demo-board" role="img" aria-label="例题标记" style="font-family:Arial,sans-serif" viewBox="-.42 -.06 ${tab.n+.49} ${tab.n+.5}">${out}${gridRules(tab)}</svg>`;
@@ -147,7 +171,7 @@ function lesson(id,phase=0,back,variant=0){
   const conclusion=s.place?'在 '+tab.coord(s.place[0])+' 填入 '+s.place[1]+'。':'可以排除 '+L.describeCuts(s.cuts,tab)+'。';
   if(phase===2&&!meta.learned.includes(id)){meta.learned.push(id);storage.save()}
   modal('lesson',lessonName(id),()=>`
-    <div class="spread lesson-pick"><span class="sm dim">难度系数 ${L.coeff[id].toFixed(1)}</span>${num>1?'<div class="row sm">例题 '+range(num).map(i=>act(modalAction(()=>lesson(id,0,back,i)),'例题 '+(i+1),i+1,'ex-pick'+active(variant===i),pressed(variant===i))).join('')+'</div>':''}</div>
+    <div class="spread lesson-pick"><span class="sm dim">难度系数 ${L.coeff[id].toFixed(1)}</span>${id==='medusa'?'<select id="colorRule" aria-label="三维染色例题">'+range(num).map(i=>'<option value="'+i+'" '+(i===variant?'selected':'')+'>'+(i+1)+' · '+L.patterns.ruleNames[i+1]+'</option>').join('')+'</select>':num>1?'<div class="row sm">例题 '+range(num).map(i=>act(modalAction(()=>lesson(id,0,back,i)),'例题 '+(i+1),i+1,'ex-pick'+active(variant===i),pressed(variant===i))).join('')+'</div>':''}</div>
     ${segments(['1 观察','2 推理','3 结论'],phase,change)}
     ${demoBoard(ex,phase)}
     <div class="lesson-caption">
@@ -158,7 +182,7 @@ function lesson(id,phase=0,back,variant=0){
     ${proofDetails(s,tab,phase)}
     ${phase&&s.log?'<p class="sm">'+s.log.map(([i,d])=>tab.coord(i)+'='+d).join(' → ')+'</p>':''}
     ${phase===2?callSm(()=>openLessonGame(id,variant),'上盘练习','puzzle','blue'):''}</div>`,
-    {width:516,back,foot:()=>callBtn(()=>phase?change(phase-1):openLessonGame(id,variant),phase?'上一步':'上盘练习',phase?'left':'puzzle','secondary')+
+    {width:516,back,onopen:()=>{if(id==='medusa')$('#colorRule').onchange=e=>lesson(id,0,back,+e.target.value)},foot:()=>callBtn(()=>phase?change(phase-1):openLessonGame(id,variant),phase?'上一步':'上盘练习',phase?'left':'puzzle','secondary')+
       callBtn(()=>phase<2?change(phase+1):lesson(list[(idx+1)%list.length],0,back),phase<2?'下一步':'下一课','right','primary')});
 }
 function proofDetails(s,tab,phase){
@@ -176,7 +200,8 @@ function openLessonGame(id,variant=0){
 function proof(ex,back,k=1,branch=0,reverse=false){
   const s=ex.step,tab=table(Math.sqrt(ex.p.length)),base=s.branches?.[branch]||s.path;
   const path=reverse?base.slice().reverse().map((v,i)=>i?{a:v.a,d:v.d,strong:base[base.length-i].strong,via:base[base.length-i].via,region:base[base.length-i].region}:{a:v.a,d:v.d}):base;
-  const begin=reverse?!s.startTrue:!!s.startTrue;
+  // Reversing an implication starts with the negation of the former tail.
+  const begin=reverse?!C.truth(base.length-1,s.startTrue):!!s.startTrue;
   k=clamp(k,1,path.length-1);
   const seq=path.slice(0,k+1),v=path[k],u=path[k-1],last=k===path.length-1;
   const marks=seq.flatMap(v=>v.a.map(i=>[i,v.d]));
@@ -190,7 +215,7 @@ function proof(ex,back,k=1,branch=0,reverse=false){
   const source=evidence.unit!=null?tab.label(evidence.unit):v.via||'区域';
   modal('proof',s.branches?'逐条看分支':'逐步看链',()=>`
     <div class="spread"><span class="sm">第 ${k} / ${path.length-1} 步</span><span class="sm dim">蓝点为真，黄点为假</span></div>
-    ${s.branches?segments(s.branches.map((_,i)=>'分支 '+(i+1)),branch,i=>redraw(1,i,false)):s.ring?segments(['正向推理','反向推理'],reverse?1:0,i=>redraw(1,0,!!i)):''}
+    ${s.branches?segments(s.branches.map((_,i)=>'分支 '+(i+1)),branch,i=>redraw(1,i,false)):segments(['正向推理','反向推理'],reverse?1:0,i=>redraw(1,0,!!i))}
     ${demoBoard({...ex,step:shown},last||edge?2:1)}
     <div class="chain-trace">
       <div class="spread"><b>${v.strong?'强链 · 假推真':'弱链 · 真推假'}</b><span class="tag">${safe(source)}</span></div>
@@ -233,16 +258,15 @@ function quiz(back){
   show(0);
 }
 
-function forcingProof(ex,back,k=0){
-  const s=ex.step,log=s.log,a=S.array(ex.p),tab=table(Math.sqrt(a.length)),finish=k===log.length;
-  for(const [i,d] of log.slice(0,k))a[i]=d;
-  const next=log[k]||log[0],label=([i,d])=>tab.coord(i)+' = '+d;
-  const current=S.candidates(a,ex.remove),deduction=k&&!finish?L.basics(current):null;
-  const why=finish?s.desc:k?deduction.desc:'先假设 '+label(next)+'，观察会被迫填入的数字。';
-  const stage={p:a.join(''),remove:ex.remove,step:{marks:finish?[]:[next],cuts:[],focus:[next[0]],unit:deduction?.unit}};
+function forcingProof(ex,back,k=0,frames=createGuide(ex).frames.filter(f=>f.board)){
+  const f=frames[k],finish=k===frames.length-1,tab=table(Math.sqrt(ex.p.length));
+  const label=([i,d])=>tab.coord(i)+' = '+d;
+  const title=finish?'排除 '+label(ex.step.log[0]):label(ex.step.log[k]);
+  const stage={p:f.board.join(''),remove:ex.remove,initial:ex.p,step:f};
   modal('forced','强制链 · 逐步验证',()=>
-    '<div class="spread"><span class="tag">'+(finish?'出现矛盾':k?'被迫填数':'起点假设')+'</span><span class="sm dim">'+(k+1)+' / '+(log.length+1)+'</span></div>'+
-    demoBoard(stage,1)+'<div class="chain-trace"><b>'+(finish?'排除 '+label(log[0]):label(next))+'</b><p class="prose">'+why+'</p></div>',
-    {width:498,back,foot:()=>callBtn(()=>forcingProof(ex,back,k-1),'上一步','left','secondary',disabled(!k))+
-      (finish?callBtn(back,'完成推理','check','primary'):callBtn(()=>forcingProof(ex,back,k+1),'下一步','right','primary'))});
+    '<div class="spread"><span class="tag">'+(finish?'出现矛盾':k?'被迫填数':'起点假设')+'</span><span class="sm dim">'+(k+1)+' / '+frames.length+'</span></div>'+
+    demoBoard(stage,1)+'<div class="chain-trace"><b>'+title+'</b><p class="prose">'+highText(f.text)+'</p>'+
+    '<details class="sm"><summary>这一步的依据</summary><p class="prose">'+highText(f.why)+'</p></details></div>',
+    {width:498,back,foot:()=>callBtn(()=>forcingProof(ex,back,k-1,frames),'上一步','left','secondary',disabled(!k))+
+      (finish?callBtn(back,'完成推理','check','primary'):callBtn(()=>forcingProof(ex,back,k+1,frames),'下一步','right','primary'))});
 }

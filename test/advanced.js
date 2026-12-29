@@ -22,8 +22,16 @@ const S=require('../src/core'),C=require('../src/chain');
    await key('Shift+3');assert.equal(await page.locator('.common').count(),2);
    await cmd('lightClear');
    for(const d of S.table().nums)await cmd('light:'+d);
-   const tones=await page.locator('.lit').evaluateAll(l=>new Set(l.map(el=>getComputedStyle(el,'::before').backgroundColor)).size);
-   assert.equal(tones,9);await snap('allColors');
+   // Small candidates use stronger shades than full-sized digits. Each
+   // palette must independently give every visible digit a distinct color.
+   for(const kind of ['cand','digit']){
+     const entries=await page.locator('.'+kind+'.lit').evaluateAll(l=>l.map(el=>[el.dataset.d,getComputedStyle(el,'::before').backgroundColor]));
+     const unique=new Map(entries);
+     assert.equal(unique.size,kind==='cand'?9:new Set(S.sample.replaceAll('0','')).size);
+     assert.equal(new Set(unique.values()).size,unique.size);
+     assert(entries.every(([d,c])=>unique.get(d)===c&&c!=='rgba(0, 0, 0, 0)'));
+   }
+   await snap('allColors');
    await page.reload();assert.equal((await state()).high.length,9);await cmd('lightClear');
    await cmd('draw');
    for(const [j,type] of ['free','line','dash','arrow','dashed','circle','square'].entries()){
