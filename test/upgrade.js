@@ -3,8 +3,8 @@
 const {chromium}=require('playwright'),{parse}=require('../android/make-update'),S=require('../src/core');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const [target='Sudoku.apk',...inputs]=process.argv.slice(2),sources=inputs.length?inputs:
- ['../Sudoku-1.0.5.apk','../Sudoku-1.0.5-personal.apk','../Sudoku-1.0.4-personal.apk','../Sudoku-1.0.3.apk'];
-const dir='scratch/qa106',origin="https://appassets.androidplatform.net/index.html";
+ ['../Sudoku-1.0.6.apk','../Sudoku-1.0.5.apk','../Sudoku-1.0.5-personal.apk','../Sudoku-1.0.4-personal.apk','../Sudoku-1.0.3.apk'];
+const dir='scratch/qa107',origin="https://appassets.androidplatform.net/index.html";
 const newer=parse(target).html;
 fs.mkdirSync(dir,{recursive:true});
 (async()=>{

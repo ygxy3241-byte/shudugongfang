@@ -113,7 +113,7 @@ function lessonName(id){
 function study(tab=0,back=null,query=''){
   const normalize=s=>s.toLowerCase().replace(/[·+、\s-]/g,'');
   const grouped=query?courses.flatMap(c=>c[1]).filter(id=>normalize(lessonName(id)+tips[id]+(aliases[id]||'')+id).includes(normalize(query))):courses[tab][1];
-  const open=()=>study(tab,back,query);
+  const open=()=>study(tab,back,query),extra=Reading.matches(query);
   modal('study','解题技巧',()=>`
     <div class="spread"><span class="sm dim">已学习 ${meta.learned.length} / ${Object.keys(examples).length} 项</span>
       ${callBtn(()=>quiz(open),'技巧测验','medal','secondary small')}</div>
@@ -121,7 +121,8 @@ function study(tab=0,back=null,query=''){
     <input type="search" placeholder="搜索技巧，如双数链、异数链、环" id="studySearch" value="${safe(query)}" autocomplete="off" aria-label="搜索技巧">
     ${segments(courses.map(a=>a[0]),tab,i=>study(i,back))}
     ${tab===4&&!query?'<div class="chain-lessons">'+callBtn(()=>guideLesson(createGuide(examples.chainmixed.more[2]),()=>lesson('chainmixed',0,open,3)),'强弱链入门 · 跟盘学三段推理','bulb','secondary intro-link')+callBtn(()=>chainMap(open),'链与环辨析','chain','secondary intro-link')+'</div>':''}
-    ${grouped.length?tiles(grouped.map(id=>tile(()=>lesson(id,0,open),lessonName(id),'难度系数 '+L.coeff[id].toFixed(1)+'　·　'+(1+(examples[id].more?.length||0))+' 道例题',meta.learned.includes(id)?'check':tab===4?'chain':'book',meta.learned.includes(id)?'已学':''))):empty('search','没有找到相关技巧')}`,
+    ${extra.length?Reading.shortcut(open,query,extra):''}
+    ${grouped.length?tiles(grouped.map(id=>tile(()=>lesson(id,0,open),lessonName(id),'难度系数 '+L.coeff[id].toFixed(1)+'　·　'+(1+(examples[id].more?.length||0))+' 道例题',meta.learned.includes(id)?'check':tab===4?'chain':'book',meta.learned.includes(id)?'已学':''))):extra.length?'':empty('search','没有找到相关技巧')}`,
     {back,width:510,onopen:()=>{
       const el=$('#studySearch');let composing=false;
       const apply=()=>{if(composing||el.value===query)return;const pos=el.selectionStart;study(tab,back,el.value);const n=$('#studySearch');n.focus();n.setSelectionRange(pos,pos)};

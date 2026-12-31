@@ -1,10 +1,39 @@
 # <img src="src/logo.svg" width="42" height="42" alt=""> 数独
 
-**[数独 1.0.6](https://github.com/ygxy3241-byte/shudugongfang/releases/tag/v1.0.6)**　[安卓安装包](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.6/Sudoku-1.0.6.apk)　[离线网页](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.6/Sudoku-1.0.6.html)　[增量更新](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.6/Sudoku-1.0.6-update.html)　[Windows 测试版说明](windows/README.md)
+**[数独 1.0.7](https://github.com/ygxy3241-byte/shudugongfang/releases/tag/v1.0.7)**　[安卓安装包](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.7/Sudoku-1.0.7.apk)　[离线网页](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.7/Sudoku-1.0.7.html)　[增量更新](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.7/Sudoku-1.0.7-update.html)　[Windows 测试版说明](windows/README.md)
 
-安卓支持 Android 8.0 及以上。请先从「设置 → 本地数据与备份」导出进度。使用同一签名的 1.0.3 至 1.0.5 用户可直接覆盖更新，无需卸载。独立包名的早期测试版需要先导出存档，再在正式版导入。[历史版本](https://github.com/ygxy3241-byte/shudugongfang/releases)仍可下载。
+安卓支持 Android 8.0 及以上。请先从「设置 → 本地数据与备份」导出进度。使用同一签名的 1.0.3 至 1.0.6 用户可直接覆盖更新，无需卸载。独立包名的早期测试版需要先导出存档，再在正式版导入。[历史版本](https://github.com/ygxy3241-byte/shudugongfang/releases)仍可下载。
 
-[下载《数独·链与环图解》PDF](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.6/Sudoku-1.0.6-guide.pdf) 可逐页查看 16 道例题，末页提供技巧速查。
+## 1.0.7 混沌边界与进阶阅读
+
+在手机上点「更多」或打开「练习场」，可以直接进入「混沌边界」和「进阶阅读」。两项都可离线使用，进度会随本地备份一起导出。打开参考资料时才会调用外部浏览器。
+
+### 混沌边界
+
+本版用一道原创 4 × 4 练习介绍双层边界和。先找出四个上下左右连通的四格宫，每行、每列、每宫都要填一次 1 至 4。单层、双层的规则也能在九格长的示意图中切换。九阶参考题可以通过「参考题和视频」打开。
+
+- 从盘外往里加，内数加到第一道宫界，外数从同一个起点加到第二道宫界。比如内数 10、外数 16，第二段合计 6，可能是一格 6，也可能是两格 2 和 4。
+- 选「填数字」后点格填数，切换到「划宫界」后点蓝色短线画界。再点红线可以撤回。可撤销、重做、检查和重置，进度与普通对局分开保存。
+- 点「分步讲解」先看线索，再点「看推理」跟着做完五步。讲解单独展示推理盘，随时能回到自己的进度。
+
+[看规则图](previews/border-rules.png)　[看划宫操作](previews/border-play.png)　[看第三步推理](previews/border-tutorial.png)
+
+### 进阶阅读
+
+共 28 个方向，每类 7 项。按中文名或英文名搜索，阅读「先看哪里」和「怎么推」，再答一道随堂题。答完可以看理由，复习相关的基础例题，或者打开参考资料。
+
+| 分类 | 部分内容 |
+| --- | --- |
+| 链与环 | 隐性待定数组链、守护者、双值奇环、多重染色 |
+| 唯一性 | 唯一矩形 Ⅴ 型和 Ⅵ 型、隐藏唯一矩形、唯一环 |
+| 数组与鱼 | 烟花数组、跨区数组、孪生鱼、毛刺鱼 |
+| 综合推理 | 强制网、模板叠加、多区域锁定集、飞鱼与双飞鱼 |
+
+这些阅读项用于学习和自测，不参与自动求解或评分。原技巧库仍有 78 项技巧和 223 道教学例题。普通题库、段位、实战找链和手写候选的行为保持不变。
+
+[查看进阶目录](previews/reading-list.png)　[查看随堂题](previews/reading-quiz.png)　[独立互动讲义](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.7/Sudoku-Borders.html)　[七页 PDF](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.7/Sudoku-Borders.pdf)
+
+[1.0.6 链与环专项](https://github.com/ygxy3241-byte/shudugongfang/releases/tag/v1.0.6)　[下载《数独·链与环图解》PDF](https://github.com/ygxy3241-byte/shudugongfang/releases/download/v1.0.6/Sudoku-1.0.6-guide.pdf) 可逐页查看 16 道例题，末页提供技巧速查。
 
 ## 1.0.6 链与环专项
 
@@ -25,9 +54,9 @@
 
 ## 安卓覆盖安装与增量更新
 
-先在「设置 → 本地数据与备份」中导出进度。已有同签名正式版或个人版时，直接打开完整的 `Sudoku-1.0.6.apk`，让系统执行更新。不要先卸载。
+先在「设置 → 本地数据与备份」中导出进度。已有同签名正式版或个人版时，直接打开完整的 `Sudoku-1.0.7.apk`，让系统执行更新。不要先卸载。
 
-保留了 1.0.5 正式版、1.0.5 个人版或 1.0.4 个人版的原始 APK 时，还可以在浏览器中打开 `Sudoku-1.0.6-update.html`，选择下载过的旧版 APK。页面会在本机核对输入文件、合并差异并验证新版 SHA-256。点击「保存新版 APK」后，打开保存的安装包，在系统提示中确认更新。该工具无需联网，也不读游戏存档。若手机只支持静态预览、找不到旧安装包或提示文件不匹配，可直接用完整 APK。
+保留了 1.0.6、1.0.5 正式版、1.0.5 个人版或 1.0.4 个人版的原始 APK 时，还可以在浏览器中打开 `Sudoku-1.0.7-update.html`，选择下载过的旧版 APK。页面会在本机核对输入文件、合并差异并验证新版 SHA-256。点击「保存新版 APK」后，打开保存的安装包，在系统提示中确认更新。该工具无需联网，也不读游戏存档。若手机只支持静态预览、找不到旧安装包或提示文件不匹配，可直接用完整 APK。
 
 ## 拍照和相册识别
 
@@ -193,6 +222,9 @@ node test/download.js
 
 ## 资料与题源
 
+- 双层边界和参考 cyboogie 的 [Double-Stuffed Crust 11](https://sudoku.coach/zh-cn/s/JUCo) 和[双层题讲解](https://www.bilibili.com/video/BV1RxSLz5Ev3/)。本项目单独设计了四阶练习。
+- 进阶阅读参考[中文数独教程](https://github.com/kyoyama-kazusa/Sudoku/tree/main/docs/tutorial)、[HoDoKu](https://hodoku.sourceforge.net/en/techniques.php) 和 [SudokuWiki](https://www.sudokuwiki.org/)。[每项阅读的参考链接](src/reading.json)保存在对应的 `url` 字段中。
+
 - 新版链和染色讲解还参考 [HoDoKu 的染色规则](https://hodoku.sourceforge.net/en/tech_col.php)、[SudokuWiki 的 AIC](https://www.sudokuwiki.org/Alternating_Inference_Chains) 和 [3D Medusa](https://www.sudokuwiki.org/3D_Medusa)。同一条链可以按数字种类、格内候选数目和端点关系同时归入多类。
 
 - 技巧规则参考 [HoDoKu](https://hodoku.sourceforge.net/en/techniques.php) 的[鱼形](https://hodoku.sourceforge.net/en/tech_fishfs.php)、[链与环](https://hodoku.sourceforge.net/en/tech_chains.php)、[ALS](https://hodoku.sourceforge.net/en/tech_als.php)、[唯一矩形](https://hodoku.sourceforge.net/en/tech_ur.php)和[融合待定数组](https://hodoku.sourceforge.net/en/tech_misc.php)，以及 [SudokuWiki 的 Almost Locked Pair](https://www.sudokuwiki.org/Almost_Locked_Pair)、[Cell Forcing Chains](https://www.sudokuwiki.org/Cell_Forcing_Chains)、[Sukaku Explainer 的规则说明](https://github.com/SudokuMonster/SukakuExplainer/tree/master/diuf/sudoku/solver/rules)和用户提供的技巧截图。中文解释和识别程序由本项目编写。
@@ -208,6 +240,9 @@ node test/download.js
 
 ### 维护新版专项和增量文件
 
+- `src/borders.js` 保存四阶题面、宫界和五步推理。`node test/borders.js` 穷举 576 个拉丁方和 117 种连通分宫，找到 13,872 个符合行、列、宫条件的组合，其中只有一个符合所有边界提示。
+- `src/reading.json` 保存进阶阅读、题目、解析、来源和对应的基础例题。保留已有的题目编号，答题进度按编号保存。`test/borders-ui.js` 检查分步讲解、划界、答题、存档及常规对局的状态。
+
 - `src/patterns.js` 查找满足指定端点、数字范围或闭环条件的证明。图中的候选节点可以是单个候选或一组候选。限制手画路径时，每一步都需要在当前候选图中成立。
 - `src/chain-ui.js` 负责对照图和找链选项。`src/chain-drills.json` 的每个条目记录难度编号、题目下标和推理步序。构建时在原专项列表之后追加。已收录的题目和原例题序号保持不变。
 - 可以依次运行 `node test/chain-curate.js`、`node test/chain-select.js` 和 `node test/chain-expand.js`，在 `scratch/chain-exercises/` 中生成样本和候选索引。人工确认后合并 `pools.json` 和 `extended.json`，再运行 `node test/patterns.js` 复核证明、`node build.js` 构建、`node test/chain-packs.js` 回放新旧专项。
@@ -215,9 +250,11 @@ node test/download.js
 - 增量页面的构建工具另外使用 `pako@1.0.11` 和 `hash.js@1.1.7`，可在独立构建环境中安装这两个 Node 依赖。成品内嵌所需的浏览器代码和许可文本，无需用户安装任何依赖。把下列路径换成同一个应用的实际新旧签名 APK。源安装包的文件名应包含版本号。增量页只接受构建时提供的文件及校验值。
 
 ```sh
-node android/make-update.js Sudoku.apk Sudoku-1.0.6-update.html ../Sudoku-1.0.5.apk ../Sudoku-1.0.5-personal.apk ../Sudoku-1.0.4-personal.apk
-node test/update.js Sudoku-1.0.6-update.html Sudoku.apk ../Sudoku-1.0.5.apk ../Sudoku-1.0.5-personal.apk ../Sudoku-1.0.4-personal.apk
-node test/upgrade.js Sudoku.apk ../Sudoku-1.0.5.apk ../Sudoku-1.0.5-personal.apk ../Sudoku-1.0.4-personal.apk ../Sudoku-1.0.3.apk
+node android/make-update.js Sudoku.apk Sudoku-1.0.7-update.html ../Sudoku-1.0.6.apk ../Sudoku-1.0.5.apk ../Sudoku-1.0.5-personal.apk ../Sudoku-1.0.4-personal.apk
+node test/update.js Sudoku-1.0.7-update.html Sudoku.apk ../Sudoku-1.0.6.apk ../Sudoku-1.0.5.apk ../Sudoku-1.0.5-personal.apk ../Sudoku-1.0.4-personal.apk
+node test/upgrade.js Sudoku.apk ../Sudoku-1.0.6.apk ../Sudoku-1.0.5.apk ../Sudoku-1.0.5-personal.apk ../Sudoku-1.0.4-personal.apk ../Sudoku-1.0.3.apk
+node test/borders.js
+APK_HTML=android/assets/index.html node test/borders-ui.js 390 320 1366
 APK_HTML=android/assets/index.html node test/chain-ui.js 390 320 1366
 APK_HTML=android/assets/index.html node test/lesson-ui.js
 ```

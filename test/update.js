@@ -1,9 +1,10 @@
 // Validate the shipped offline update page, including WebView's fallback
 // (a local content: URL may have no WebCrypto). Compare every signed byte.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const [pageFile='scratch/qa106/Sudoku-1.0.6-update.html',targetFile='Sudoku.apk',...inputs]=process.argv.slice(2);
-const sources=inputs.length?inputs:['../Sudoku-1.0.5.apk','../Sudoku-1.0.5-personal.apk','../Sudoku-1.0.4-personal.apk'];
-const dir='scratch/qa106',result=fs.readFileSync(targetFile);
+const version=fs.readFileSync('android/AndroidManifest.xml','utf8').match(/android:versionName="([^"]+)"/)[1];
+const [pageFile='../Sudoku-'+version+'-update.html',targetFile='Sudoku.apk',...inputs]=process.argv.slice(2);
+const sources=inputs.length?inputs:['../Sudoku-1.0.6.apk','../Sudoku-1.0.5.apk','../Sudoku-1.0.5-personal.apk','../Sudoku-1.0.4-personal.apk'];
+const dir='scratch/qa107',result=fs.readFileSync(targetFile);
 fs.mkdirSync(dir,{recursive:true});
 (async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -28,7 +29,7 @@ fs.mkdirSync(dir,{recursive:true});
      assert(await p.locator('#save').isVisible(),await p.locator('#status').innerText());
      assert.match(await p.locator('#status').innerText(),/通过校验/);
      const [download]=await Promise.all([p.waitForEvent('download'),tap('#save')]);
-     assert.equal(download.suggestedFilename(),'Sudoku-1.0.6.apk');
+     assert.equal(download.suggestedFilename(),'Sudoku-'+version+'.apk');
      assert(result.equals(fs.readFileSync(await download.path())),src);
      if(src===sources[0])await snap('ready');
      await tap('#reset');

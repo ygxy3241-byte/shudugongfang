@@ -31,7 +31,9 @@ const scripts=[
   join(['core.js','chain.js','patterns.js','advanced.js','logic.js','rating.js','coach.js','icons.js']),
   'const {trails,packs,bank,originalSizes}='+JSON.stringify({trails,packs,bank,originalSizes})+',examples='+get('examples.json')+';',
   'for(const [skill,items] of Object.entries('+get('chain-drills.json')+'))(packs[skill]??=[]).push(...items);',
-  join(['game.js','drawing.js','render.js','menus.js','practice.js','study.js','chain-ui.js','tutor.js','reader.js','photo.js','input.js'])
+  'const appVersion='+JSON.stringify(fs.readFileSync('android/AndroidManifest.xml','utf8').match(/android:versionName="([^"]+)"/)[1])+
+    ',readingData='+get('reading.json')+';',
+  join(['game.js','drawing.js','render.js','menus.js','practice.js','study.js','chain-ui.js','tutor.js','reader.js','photo.js','reading.js','borders.js','input.js'])
 ].join('\n');
 const appIcon='data:image/svg+xml;base64,'+Buffer.from(get('logo.svg')).toString('base64');
 const html=get('shell.html').replace('<!--STYLE-->',()=>get('style.css')).replace('<!--SCRIPTS-->',()=>scripts).replaceAll('<!--APP_ICON-->',appIcon);

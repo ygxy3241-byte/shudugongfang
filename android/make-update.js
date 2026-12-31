@@ -31,9 +31,9 @@ function parse(file){
   throw Error('No assets/index.html in '+file);
 }
 // Build one literal stream shared by all the compatible source versions.
-// Index every 16th byte of the first file, then find long runs present in all.
+// Index the shortest base so long sections added by newer releases can be skipped.
 function diff(old,target){
-  const ref=old[0],index=new Map(),token=24;
+  const ref=old.reduce((a,b)=>a.length<=b.length?a:b),index=new Map(),token=24;
   for(let i=0;i<=ref.length-token;i+=16)index.set(ref.toString('latin1',i,i+token),i);
   const chunks=[],ops=[];
   let source=0,literalStart=0;
@@ -41,7 +41,7 @@ function diff(old,target){
     const start=index.get(target.toString('latin1',i,i+token));
     if(start==null){i++;continue}
     const needle=target.subarray(i,i+token);
-    const offsets=old.map((base,k)=>k?base.indexOf(needle):start);
+    const offsets=old.map(base=>base===ref?start:base.indexOf(needle));
     if(offsets.includes(-1)){i++;continue}
     let span=token,back=0;
     for(const [k,base] of old.entries()){

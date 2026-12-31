@@ -40,7 +40,23 @@ public class MainActivity extends Activity {
   settings.setAllowFileAccess(false);
   settings.setAllowContentAccess(false);
   web.setWebViewClient(new WebViewClient(){
-   @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
+   @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
+    // Leave the offline WebView and its JavaScript bridge isolated from all web pages.
+    Uri uri=r.getUrl();
+    if(r.isForMainFrame()&&r.hasGesture()&&!r.isRedirect()&&"https".equals(uri.getScheme())){
+     String host=uri.getEncodedAuthority();
+     if("sudoku.coach".equals(host)||"www.bilibili.com".equals(host)||
+        "www.sudokuwiki.org".equals(host)||"hodoku.sourceforge.net".equals(host)||
+        ("github.com".equals(host)&&uri.getPath()!=null&&uri.getPath().startsWith("/kyoyama-kazusa/Sudoku/"))){
+      try{
+       startActivity(new Intent(Intent.ACTION_VIEW,uri).addCategory(Intent.CATEGORY_BROWSABLE));
+      }catch(ActivityNotFoundException|SecurityException error){
+       Toast.makeText(MainActivity.this,"无法打开资料链接，请检查默认浏览器",Toast.LENGTH_SHORT).show();
+      }
+     }
+    }
+    return true;
+   }
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
     if(URL.equals(r.getUrl().toString())&&r.isForMainFrame()){
      try{return new WebResourceResponse("text/html","UTF-8",200,"OK",Collections.singletonMap("Cache-Control","no-store"),getAssets().open("index.html"));}catch(IOException ignored){}

@@ -1,0 +1,526 @@
+{
+  "groups": [
+    [
+      "链与环",
+      "先看链里缺的是哪一段关系。能证明“两端不能同时为假”，就有强关系。能证明“两端不能同时为真”，就有弱关系。"
+    ],
+    [
+      "唯一性",
+      "本组只用于确认有唯一解的标准数独。矩形的四角要跨两行、两列、恰好两宫。用于交换的格子都不能是原题给定数。"
+    ],
+    [
+      "数组与鱼",
+      "先查某个数字最多能出现几次，再对比必须填几个位置。涉及鱼鳍时，鳍成立与不成立的情况都要覆盖。"
+    ],
+    [
+      "综合推理",
+      "把多条推论或更大的候选结构放在一起核对。这一组适合在短链用熟后学习。这里只列识别线索，完整条件见原文。"
+    ]
+  ],
+  "topics": [
+    {
+      "id": 1,
+      "group": 0,
+      "name": "隐性待定数组链",
+      "en": "AHS Chain",
+      "signal": "同一宫的 2、7 只能去三个格。",
+      "detail": "2、7 至少占其中两格。若其中一格填 5，另两格就要留给 2、7。因此在另一个格填 9 会冲突，这两个外来候选之间可接弱链。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/05-almost-hidden-set-chain.md",
+      "lesson": "hp2",
+      "question": "若三个格中有两个分别填了 5 和 9，还能放下 2、7 吗？",
+      "options": [
+        "可以放下",
+        "放不下"
+      ],
+      "answer": 1,
+      "why": "三个格只剩一个空位。2 和 7 是两个不同的数，不能共用一个格。所以这两个额外候选至多一个为真。"
+    },
+    {
+      "id": 2,
+      "group": 0,
+      "name": "待定唯一矩形链",
+      "en": "AUR Chain",
+      "signal": "已知唯一解，矩形四格都含 3、8，此外仅有两处额外候选。",
+      "detail": "若两处额外候选都不成立，四格就只能交替填 3、8，互换后会得到第二解。于是两处额外候选至少一处成立，可以接强链。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/07-almost-unique-rectangle-chain.md",
+      "lesson": "ur1",
+      "question": "两处额外候选可以都为假吗？",
+      "options": [
+        "不可以",
+        "可以"
+      ],
+      "answer": 0,
+      "why": "若都为假，3 和 8 就能在四角整体互换。题目给定数没有改变，却多出另一个解，违背唯一解条件。"
+    },
+    {
+      "id": 3,
+      "group": 0,
+      "name": "守护者",
+      "en": "Guardians",
+      "signal": "追同一个数字，找一圈奇数个位置。",
+      "detail": "暂时去掉几处额外落点。若环上相邻两点都变成恰一真，绕一圈就会与起点矛盾。那些额外落点里至少一处为真。与它们全部冲突的候选可删。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/rank-theory/05-guardian-logic/01-reasoning-of-guardian.md",
+      "lesson": "loopstrong",
+      "question": "三个守护者至少一个为真。目标只和其中两个冲突，能删吗？",
+      "options": [
+        "立即删",
+        "还不能"
+      ],
+      "answer": 1,
+      "why": "第三个守护者仍可能单独成立。这种情况没有排除目标，所以要先检查它与第三个守护者的关系。"
+    },
+    {
+      "id": 4,
+      "group": 0,
+      "name": "双值奇环",
+      "en": "Bivalue Oddagon",
+      "signal": "奇数个格子首尾相接，每对相邻格互见。",
+      "detail": "若去掉额外候选后，各格只剩同一对数，就必须轮换填数，最后首尾冲突。至少一处额外候选要成立。这个结论不依赖唯一解。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/rank-theory/05-guardian-logic/02-reasoning-of-bivalue-oddagon.md",
+      "lesson": "loopweak",
+      "question": "5 个格围一圈，相邻格互见，都只剩 2 和 7。第一格填 2，末格会怎样？",
+      "options": [
+        "末格可填 7",
+        "末格也要填 2，产生冲突"
+      ],
+      "answer": 1,
+      "why": "从第一格开始就只能排成 2、7、2、7、2。末格与第一格互见，说明必须保留至少一个额外候选。"
+    },
+    {
+      "id": 5,
+      "group": 0,
+      "name": "多重染色",
+      "en": "Multi Colors",
+      "signal": "同一个数有两条互不相连的共轭链。",
+      "detail": "两条链分别用两对颜色。若第一条链的一种颜色，同时看见第二条链的两种颜色，那种颜色会堵死第二条链，可以整色排除。",
+      "source": "HoDoKu",
+      "url": "https://hodoku.sourceforge.net/en/tech_col.php#mc",
+      "lesson": "trap",
+      "question": "甲链的红色同时看见乙链的两种颜色。可以排除哪一组？",
+      "options": [
+        "甲链的红色",
+        "乙链的两种颜色"
+      ],
+      "answer": 0,
+      "why": "若红色为真，乙链两色都被排除。但共轭链至少要有一色为真。红色这个假设导致了矛盾。"
+    },
+    {
+      "id": 6,
+      "group": 0,
+      "name": "毛刺数组链",
+      "en": "Burred Subset Chain",
+      "signal": "两个格分别有 2、8 和 2、5、8，且同处一行。",
+      "detail": "若额外的 5 不成立，这两格就锁定为 2、8。把“5 成立”和“数对成立”当作两端，沿着数对带来的删数接下去。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/06-burred-subset-chain.md",
+      "lesson": "np2",
+      "question": "若去掉 5，同一行的这两格会形成什么？",
+      "options": [
+        "显性数对 2、8",
+        "两格都只能填 2"
+      ],
+      "answer": 0,
+      "why": "两格都只剩 2、8，又不能重复，所以它们合起来正好用掉一个 2 和一个 8。"
+    },
+    {
+      "id": 7,
+      "group": 0,
+      "name": "短链翼的四种形状",
+      "en": "M / S / L / H-Wing",
+      "signal": "观察由三段强链和两段弱链组成的短链，看看在哪一格换了数字。",
+      "detail": "这些命名帮助辨认短链。比如 S-Wing 的六个节点依次可写为 3、3、3、7、7、7。要核对每一段强弱关系，再按首尾决定能删什么。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/02-x-chain-and-multidigit-chain/04-named-multidigit-chain.md",
+      "lesson": "chainmixed",
+      "question": "看到六个节点的数字排列符合 S-Wing，接下来做什么？",
+      "options": [
+        "直接排除两个端点",
+        "逐段检查强弱关系"
+      ],
+      "answer": 1,
+      "why": "相同的数字排列可能缺少共轭关系。须证明沿链假设可以传递，再找与两个端点都冲突的目标。"
+    },
+    {
+      "id": 8,
+      "group": 1,
+      "name": "唯一矩形 Ⅴ 型",
+      "en": "UR Type 5",
+      "signal": "两个对角或其中三格有同一个额外数。",
+      "detail": "若矩形除基本数对外只有这一个额外数字，它至少要在一处成立。可从所有额外落点都能看见的外格里删掉它。",
+      "source": "HoDoKu",
+      "url": "https://hodoku.sourceforge.net/en/tech_ur.php#u5",
+      "lesson": "ur2",
+      "question": "额外的 7 可能在三个角。一个外格只看见其中两个，能删它的 7 吗？",
+      "options": [
+        "暂时保留",
+        "可以删除"
+      ],
+      "answer": 0,
+      "why": "第三个角仍可能是唯一填 7 的角。此时外格未必与它冲突。"
+    },
+    {
+      "id": 9,
+      "group": 1,
+      "name": "唯一矩形 Ⅵ 型",
+      "en": "UR Type 6",
+      "signal": "只有对角两格有额外数。",
+      "detail": "若基本数对中的 3 在相关两行和两列都只能落在矩形四角，把 3 放到一个带额外数的角就会迫使对角也填 3。为避免可交换的矩形，这两个角都删 3。",
+      "source": "HoDoKu",
+      "url": "https://hodoku.sourceforge.net/en/tech_ur.php#u6",
+      "lesson": "ur4",
+      "question": "带额外数的两个角互为对角。假设其中一个填 3，另一个为什么也要填 3？",
+      "options": [
+        "相邻两角不能填 3，另一行的 3 只剩对角",
+        "对角线上的数字总相同"
+      ],
+      "answer": 0,
+      "why": "同行、同列的相邻角都被排除。又已知另一行的 3 只能在矩形里，对角就成了唯一位置。"
+    },
+    {
+      "id": 10,
+      "group": 1,
+      "name": "隐藏唯一矩形",
+      "en": "Hidden Rectangle",
+      "signal": "先选一个只有两个候选的角格，再看它对面的角格。",
+      "detail": "设纯数对是 2、6。若对角所在行、列的 2 均只在矩形中出现，且四角都保留这对数，那么对角填 6 会锁成可交换矩形，可排除该 6。",
+      "source": "HoDoKu",
+      "url": "https://hodoku.sourceforge.net/en/tech_ur.php#hr",
+      "lesson": "ur1",
+      "question": "纯数对是 2、6。对角所在行和列的 2 都被锁在四角。哪个假设会形成可交换矩形？",
+      "options": [
+        "对角填 2",
+        "对角填 6"
+      ],
+      "answer": 1,
+      "why": "假设对角填 6，相邻两角就被迫填 2，纯数对角只能填 6。四角交替为 6、2、6、2，可以整体交换。"
+    },
+    {
+      "id": 11,
+      "group": 1,
+      "name": "可规避矩形",
+      "en": "Avoidable Rectangle",
+      "signal": "有两三个角格已经推理出填数，原题未直接给出这些数。",
+      "detail": "看两个数字能否在四角交替。若填完最后一角就可以整体对调而不动任何原题数字，排除这种填法。先分清原题数和自己填的数。",
+      "source": "HoDoKu",
+      "url": "https://hodoku.sourceforge.net/en/tech_ur.php#ar",
+      "lesson": "ur1",
+      "question": "有一个角是原题明给的 8，还能用四角互换证明第二解吗？",
+      "options": [
+        "能",
+        "不能"
+      ],
+      "answer": 1,
+      "why": "交换会改变这个 8。得到的盘面不符合原题，所以不能作为第二解的证据。"
+    },
+    {
+      "id": 12,
+      "group": 1,
+      "name": "待定可规避矩形链",
+      "en": "AAR Chain",
+      "signal": "某两个候选同时成立才会补成可规避矩形。",
+      "detail": "确认四格交换后仍满足所有限制，这两个候选就不能同时为真。即使它们不同行、不同列也不同宫，也能以弱链相连。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/08-almost-avoidable-rectangle-chain.md",
+      "lesson": "chainmixed",
+      "question": "两个候选不能同时为真，也尚未证明必须有一个为真。现在能接什么？",
+      "options": [
+        "弱链",
+        "强链"
+      ],
+      "answer": 0,
+      "why": "弱链只要求至多一个为真。强链还需要排除两个都为假的可能。"
+    },
+    {
+      "id": 13,
+      "group": 1,
+      "name": "唯一环",
+      "en": "Unique Loop",
+      "signal": "查一条偶数格的环，环中主体为同一对数字。",
+      "detail": "需要验证交替填完后，每个相关行、列、宫都能保持不变地交换这两个数字。一旦可交换，额外候选中至少一处要成立。它和连续环的依据不同。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/06-unique-loop/01-reasoning-of-unique-loop.md",
+      "lesson": "ring",
+      "question": "只发现偶数个格能交替填数，就能套用唯一环吗？",
+      "options": [
+        "偶数个格已足够",
+        "还要核对每个相关宫"
+      ],
+      "answer": 1,
+      "why": "只保证了行列交替，宫内仍可能在交换后重复或缺数。还要核对相关格不是给定数，并确认唯一解。"
+    },
+    {
+      "id": 14,
+      "group": 1,
+      "name": "拓展矩形",
+      "en": "Extended Rectangle",
+      "signal": "从 2×2 扩展到 2×3 等多格结构。",
+      "detail": "检查两排之间是否存在一套保留每行、列、宫数字的交换。只有证明会出现第二解，才可排除触发交换的填法。仅有六个格子形似矩形还不够。",
+      "source": "SudokuWiki",
+      "url": "https://www.sudokuwiki.org/Extended_Unique_Rectangles",
+      "lesson": "ur1",
+      "question": "排除一种六格填法的关键依据是什么？",
+      "options": [
+        "六格排成两行三列",
+        "可交换出另一个合法解"
+      ],
+      "answer": 1,
+      "why": "形状只提供线索。先逐一核对所有受影响的行、列、宫和给定数，确认交换确实不改变题目条件。"
+    },
+    {
+      "id": 15,
+      "group": 2,
+      "name": "均衡数对",
+      "en": "Aligned Pair Exclusion",
+      "signal": "从两个格的候选组合入手。",
+      "detail": "若甲填 2、乙填 7，会让同时看见它们的一个 2、7 双值格无数可填，那么这个组合不合法。要删甲的 2，须连同乙的其他所有搭配都排除。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/13-aligned-exclusion.md",
+      "lesson": "ate",
+      "question": "甲填 2 时，乙填 7 导致矛盾，但乙也可填 9。能排除甲的 2 吗？",
+      "options": [
+        "还要检查乙填 9",
+        "已经能排除"
+      ],
+      "answer": 0,
+      "why": "矛盾只否定了甲 2、乙 7 这个组合。如果乙填 9 还能成立，甲就仍有机会填 2。"
+    },
+    {
+      "id": 16,
+      "group": 2,
+      "name": "烟花数组",
+      "en": "Fireworks",
+      "signal": "选定同一宫相交的一行一列。宫外的这一行和这一列，各只有一个格子能放所选的三个数中的任意一个。",
+      "detail": "对所选三个数字，若每个数字在这行、这列的宫外落点分别都只可能在对应的突出格，便要在交点或两个突出格中出现。三数占三格后可清除其余候选。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/14-firework-subset/01-reasoning-of-firework-subset.md",
+      "lesson": "xyz",
+      "question": "同一数字在两处宫外突出格都落不了，行、列在交宫内要用几格放它？",
+      "options": [
+        "只能落在行列交点",
+        "可以分别占两格"
+      ],
+      "answer": 0,
+      "why": "行和列都要填该数，宫内又只能有一个。两个需求必须由同一个格子满足，也就是交点。"
+    },
+    {
+      "id": 17,
+      "group": 2,
+      "name": "跨区数组",
+      "en": "DDS",
+      "signal": "几格分属不同区域，候选种类数等于格数。",
+      "detail": "再逐个证明每种数在所选格中最多出现一次，才可认定每种都要出现。某数的所有可能位置都看见的外格，不能再填这个数。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/11-distributed-disjoint-subset.md",
+      "lesson": "sdc",
+      "question": "三个格共有 2、5、7，但 2 能在其中两格同时出现。能据此锁住三个数吗？",
+      "options": [
+        "能",
+        "不能"
+      ],
+      "answer": 1,
+      "why": "如果两个格都填 2，就只剩一个位置，5 和 7 未必都出现。必须先证明每种数至多用一次。"
+    },
+    {
+      "id": 18,
+      "group": 2,
+      "name": "宫内鱼",
+      "en": "Franken Fish",
+      "signal": "把九宫也用作鱼形的基础区域或覆盖区域。",
+      "detail": "例如两列加一宫作为三个基础区域，再用三行去覆盖。先确认三个基础区域确实需要三次独立落点。还有鱼鳍时，须额外处理。",
+      "source": "HoDoKu",
+      "url": "https://hodoku.sourceforge.net/en/tech_fishc.php#ff",
+      "lesson": "fish3",
+      "question": "三处基础区域中，两处能由同一个落点满足。还能直接按三个独立落点计数吗？",
+      "options": [
+        "不能",
+        "能"
+      ],
+      "answer": 0,
+      "why": "一个落点可能同时满足一列和一宫。要么排除重叠可能，要么重新计算下限。"
+    },
+    {
+      "id": 19,
+      "group": 2,
+      "name": "交叉鱼",
+      "en": "Mutant Fish",
+      "signal": "行与列可以出现在同一侧，宫也可参与。",
+      "detail": "不像标准鱼那样只用行对列。先标清哪些区域需要落点、哪些区域容纳落点，尤其要检查交叠处能否被重复计数。",
+      "source": "HoDoKu",
+      "url": "https://hodoku.sourceforge.net/en/tech_fishc.php#mf",
+      "lesson": "fish3",
+      "question": "行、列同为基础区域时，最先要核对什么？",
+      "options": [
+        "线条是否对称",
+        "交叉位置会不会重复计数"
+      ],
+      "answer": 1,
+      "why": "落点数由约束决定。交叉位置若能同时满足两处要求，独立落点下限就可能下降。"
+    },
+    {
+      "id": 20,
+      "group": 2,
+      "name": "孪生鱼",
+      "en": "Siamese Fish",
+      "signal": "同一批候选可形成两套相近的带鳍鱼。",
+      "detail": "保持基础区域，改换一个覆盖区域。两套鱼分别找鳍和各自的删除目标，每套都独立成立时，可以合并两套删数。",
+      "source": "HoDoKu",
+      "url": "https://hodoku.sourceforge.net/en/tech_fishc.php#sf",
+      "lesson": "fin2",
+      "question": "两套带鳍鱼中只有第一套通过验证。当前可以保留哪些删除？",
+      "options": [
+        "只有第一套的有效删除",
+        "两套的删除都保留"
+      ],
+      "answer": 0,
+      "why": "第二套的鳍与目标之间的限制尚未成立。第一套结论不会自动证明另一套。"
+    },
+    {
+      "id": 21,
+      "group": 2,
+      "name": "毛刺鱼",
+      "en": "Kraken Fish",
+      "signal": "带鳍鱼本来能删一个候选，但目标看不见所有鳍。",
+      "detail": "把情况分完。若所有鳍为假，普通鱼会删掉它。再逐个假设某个鳍为真，如果每个分支都能沿链排除同一目标，就可删。",
+      "source": "HoDoKu",
+      "url": "https://hodoku.sourceforge.net/en/tech_last.php#kf",
+      "lesson": "fin3",
+      "question": "有两个鳍。无鳍时能删目标，一个鳍为真时也能删。还缺哪一步？",
+      "options": [
+        "无需再检查",
+        "检查另一个鳍为真时的分支"
+      ],
+      "answer": 1,
+      "why": "无鳍、第一鳍成立、第二鳍成立必须覆盖所有情况。任一分支未能排除目标，都不能下结论。"
+    },
+    {
+      "id": 22,
+      "group": 3,
+      "name": "强制网",
+      "en": "Forcing Net",
+      "signal": "一条推理需要同时用到前面两个或更多结果。",
+      "detail": "例如假设甲成立，同时排除乙和丙。某行的 5 原有三处，乙、丙都消失后才剩下最后一处。把共同前提和两个分支一起保留，才能解释这一步。",
+      "source": "HoDoKu",
+      "url": "https://hodoku.sourceforge.net/en/tech_last.php#fn",
+      "lesson": "forcing",
+      "question": "某行的 5 原在甲、乙、丙三格。只排除甲后，能确定丙为 5 吗？",
+      "options": [
+        "还要排除乙",
+        "可以确定"
+      ],
+      "answer": 0,
+      "why": "丙成为唯一位置需要两条删除同时成立。推理图应保留两条分支和它们的共同前提。"
+    },
+    {
+      "id": 23,
+      "group": 3,
+      "name": "孪生双值链",
+      "en": "Twinned XY-Chains",
+      "signal": "两条潜在的双值环共享部分格子。",
+      "detail": "对关键候选分别讨论，观察一侧形成环时如何限制另一侧。只采纳所有可能情况都成立的结果。外形是两行三列并不能保证删数成立。",
+      "source": "SudokuWiki",
+      "url": "https://www.sudokuwiki.org/Twinned_XY_Chains",
+      "lesson": "chainxy",
+      "question": "一个候选只在第一种情况里被排除，可以直接从实际盘面删掉吗？",
+      "options": [
+        "先检查其余情况",
+        "可以直接删"
+      ],
+      "answer": 0,
+      "why": "只有所有可能情况都排除它，才不依赖最初的假设。"
+    },
+    {
+      "id": 24,
+      "group": 3,
+      "name": "模板叠加",
+      "en": "Pattern Overlay",
+      "signal": "只考虑一个数字在完整盘面上的所有可行布局。",
+      "detail": "逐一核对每行、每列、每宫恰好放一次该数的布局。存在可行布局时，所有布局都不使用的位置可删，所有布局都使用的位置可填。",
+      "source": "SudokuWiki",
+      "url": "https://www.sudokuwiki.org/Pattern_Overlay",
+      "lesson": "chainx",
+      "question": "某个数字有 4 种可行布局，全部都用 A3。A3 应该怎样处理？",
+      "options": [
+        "删掉这个数字",
+        "填入这个数字"
+      ],
+      "answer": 1,
+      "why": "完整解必须采用这些布局中的一种。四种都用同一位置，这个位置就必然成立。"
+    },
+    {
+      "id": 25,
+      "group": 3,
+      "name": "多区域锁定集",
+      "en": "MSLS",
+      "signal": "把若干行、列或宫中的多个数字一起计数。",
+      "detail": "若必须完成的填数次数刚好用尽所有可用位置的容量，就没有余量给额外候选。需先检查交叉格和重叠覆盖，避免把同一位置算两次。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/rank-theory/06-multisector-locked-set/02-reasoning-of-multisector-locked-set.md",
+      "lesson": "alsxz",
+      "question": "已确认需要 6 次独立填数，6 个格各只能容纳一次。还能放进额外的第七次吗？",
+      "options": [
+        "可以",
+        "不能"
+      ],
+      "answer": 1,
+      "why": "总容量是 6，刚好被用完。若额外候选占走一格，原有 6 次填数最多只能完成 5 次。"
+    },
+    {
+      "id": 26,
+      "group": 3,
+      "name": "多米诺环",
+      "en": "SK Loop",
+      "signal": "在四个宫里的矩形四角附近，寻找成对出现的候选组。",
+      "detail": "跟踪行、列与宫之间各组能容纳的数字个数。只有证明这些组恰好闭合、容量都用尽，才能排除组外与之竞争的候选。",
+      "source": "SudokuWiki",
+      "url": "https://www.sudokuwiki.org/SK_Loops",
+      "lesson": "ring",
+      "question": "看到四个角的候选成对出现，还应确认什么？",
+      "options": [
+        "各组容量闭合且已用完",
+        "四角外观相似即可"
+      ],
+      "answer": 0,
+      "why": "逐一计算每组至少要放几个数、最多能放几个数。若仍有余量，外部竞争候选就可能保留。"
+    },
+    {
+      "id": 27,
+      "group": 3,
+      "name": "飞鱼",
+      "en": "Exocet",
+      "signal": "先找一对基准格、两个目标格和相关交叉区域。",
+      "detail": "在基本型中，逐个验证基准候选在交叉区域的出现上限，证明基准格实际使用的两个数字也必须落在目标格。不能只凭形状删数。",
+      "source": "中文推导",
+      "url": "https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/exocet/01-reasoning-of-exocet.md",
+      "lesson": "fish4",
+      "question": "已证明两个目标格只能用基准格实际填的 2 和 8，目标格内的 5 怎么办？",
+      "options": [
+        "可以排除 5",
+        "必须填 5"
+      ],
+      "answer": 0,
+      "why": "目标格的数字范围已经受限于 2 和 8。仅在这个限制得到证明后，才可删除范围外的候选。"
+    },
+    {
+      "id": 28,
+      "group": 3,
+      "name": "双飞鱼",
+      "en": "Double Exocet",
+      "signal": "两套经过验证的飞鱼共享关键候选或交叉区域。",
+      "detail": "分别证明两套基准格与目标格的限制，再检查共享区域中哪些选择不能兼容。先读懂单个飞鱼，再看双飞鱼的联动。",
+      "source": "SudokuWiki",
+      "url": "https://www.sudokuwiki.org/Double_Exocet",
+      "lesson": "fish4",
+      "question": "两套飞鱼只确认了一套有效，能直接使用双飞鱼的联动删除吗？",
+      "options": [
+        "可以直接使用",
+        "先验证另一套"
+      ],
+      "answer": 1,
+      "why": "第二套的约束可能根本不成立。需要分别完成证明，再核对共享区域的冲突。"
+    }
+  ]
+}

@@ -79,7 +79,8 @@ function hub(){
      ${callBtn(after(()=>{if(paused)pause()}),g.done?'查看盘面':'继续解题','play','primary small')}</div>
    ${grid([tile(()=>newGame(hub),'新游戏','按难度自由练习','plus'),tile(()=>daily(dayKey(),hub),'每日挑战','每天 6 道新题','calendar'),
      tile(()=>levels(0,hub),'选关与闯关','关卡、段位、六宫格','flag'),tile(()=>openEditor('',hub),'自定义题目','录入、粘贴或拍照','pencil'),
-     tile(()=>study(0,hub),'技巧库','分步推理与例题','book'),tile(()=>stats(hub),'数据统计','用时和完成记录','stats')])}
+     tile(()=>study(0,hub),'技巧库','分步推理与例题','book'),tile(()=>stats(hub),'数据统计','用时和完成记录','stats'),
+     Borders.tile(hub),Reading.tile(hub)])}
    <div class="row">${callBtn(()=>library(0,hub),'历史与收藏','history','flex')+callBtn(()=>help(hub),'操作说明','help','flex')}</div>
    ${callBtn(()=>start(infoSample()),'打开 17 个已知数的参考题','puzzle','secondary wide')}`,{width:512});
 }
@@ -192,6 +193,7 @@ function moreMenu(){
     tile(()=>ratingDialog(moreMenu),'难度解析','分数与解题技巧','bars'),
     ...(!g.done?[tile(()=>scanMenu(4,moreMenu),'技巧扫描','在本题中查找技巧','search')]:[]),
     tile(()=>study(4,moreMenu),'技巧库','强弱链与环的练习','book'),
+    Borders.tile(moreMenu),Reading.tile(moreMenu),
     tile(()=>openEditor('',moreMenu),'导入题目','拍照、粘贴、手动','camera'),
     tile(after(setStar),starOn()?'取消收藏':'收藏本题','保存原始题面','star'),
     tile(()=>library(0,moreMenu),'历史与收藏','恢复最近进度','history'),
@@ -246,7 +248,8 @@ function settings(){
     toggleRow('lock','保护填对的数字','仍可通过撤销修改')+toggleRow('error','标记错误数字')+toggleRow('limit','限制 3 次错误','开启错误标记时生效，达到上限后可选择继续')+toggleRow('magnifier','触屏候选放大镜','画线吸附时放大当前格')}
     </div></div>
     ${tiles([tile(()=>help(settings),'操作与快捷键','','keyboard'),tile(()=>backup(settings),'本地数据与备份','','download')])}
-    ${callBtn(()=>{const theme=prefs.theme;prefs={...prefs0,theme};g.quick=false;g.quickDigit=0;styleTheme();refresh();settings()},'恢复默认设置','reset','wide')}`,
+    ${callBtn(()=>{const theme=prefs.theme;prefs={...prefs0,theme};g.quick=false;g.quickDigit=0;styleTheme();refresh();settings()},'恢复默认设置','reset','wide')}
+    <p class="dim sm center">数独　${safe(appVersion)}</p>`,
     {width:490,keepScroll:true,onopen:()=>$$('input[data-setting]').forEach(el=>{el.oninput=()=>{
       prefs[el.dataset.setting]=+el.value/100;el.nextElementSibling.textContent=el.value+'%';styleTheme();storage.save();
     }})});
@@ -279,6 +282,8 @@ function help(back=null){
     ['画线、涂格与撤销','画图下有自由笔、实线、虚线、两种箭头、椭圆和矩形。按住拖动即可画线。吸附开启时端点会贴到候选中心。选笔记、候选与颜色后，点格子给候选涂色。选格子后可滑动涂多个格。同色再点一次取消。清屏仅清绘图，撤销可恢复。'],
     ['找链与删数','先选数字再点含该候选的格子。绿色表示可以连接的节点。由假接强链，由真接弱链。支持区块和最多四格的 ALS。点击自动找链可搜索短链。推理仅使用合法候选及明确的删数，不把漏写的笔记当作排除依据。'],
     ['十七数与难度','按难度选择极端或深渊，仍然只抽取十七数题。按分数和自由选关包含更多已知数的高分题，在“按分数”中勾选“只看 17 数”即可筛选。“更多 → 难度解析”可以查看原题的推理步骤统计。'],
+    ['混沌边界','在「更多 → 混沌边界」中，先看单层和双层的提示怎么算，再做四阶练习。切换到「划宫界」，点两格之间的短线。点「分步讲解」先看线索，再点「看推理」核对。讲解不会修改自己的填数或宫界。'],
+    ['进阶阅读','在「更多 → 进阶阅读」中按中文名或英文名搜索。每个方向有一道随堂题和一条相关例题链接。答对的记录随本地进度一起备份。阅读和答题都可离线使用，点在线资料会打开外部浏览器。'],
     ['练习与进度','点左上角进入练习场，可选题、挑战、查看技巧和统计。最多保存 12 道未完成题，优先保留填过数、做过笔记或画过图的对局。本机每日榜不关联任何账号。可从设置导出进度。'],
     ['技巧与题目来源','技巧按 HoDoKu、SudokuWiki 与 Sukaku Explainer 的公开规则实现。题库含本地生成题及 Sudoku Exchange 的公共领域题。题库中的 3,086 道十七数题和另附的参考题源自 Gordon Royle 的 17-clue collection；署名 Gordon Royle 与 The University of Western Australia。上游还致谢 Glenn Fowler、Kohei Noshita、Håvard Graff 等贡献者。本项目筛选题目、调整等价布局或数字、独立评分，并生成推理记录。许可：<a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a>（https://creativecommons.org/licenses/by/2.5/）；来源：<a href="https://github.com/Quuxplusone/MetaSudoku/blob/a66aae2e67b48a3c003c45664357f3f47adb9f71/gordon-royle.txt">MetaSudoku / gordon-royle.txt</a>。原创代码另按 MIT 许可。'],
     ['键盘操作','方向键选格，1–9 填数，Shift + 数字切换高亮。D 切换画图，N 切换笔记，Q 切换快捷输入，H 查看提示。退格键擦除，Ctrl / ⌘ + Z 撤销，Ctrl / ⌘ + Shift + Z 重做。Esc 返回，空格暂停。']
@@ -366,7 +371,7 @@ function offlineCopy(){
   document.body.appendChild(link);link.click();link.remove();
 }
 function backup(back=null){
-  modal('backup','本地数据与备份',()=>`<p class="prose">题目、绘图和进度保存在当前浏览器。换设备或清理浏览器数据前，可以导出为 JSON 文件。</p>
+  modal('backup','本地数据与备份',()=>`<p class="prose">题目、绘图、混沌边界练习和答题记录保存在本机。换设备或清除数据前，可以导出为 JSON 文件。</p>
     <div class="hero-stat">${metric('已完成',Object.keys(meta.done).length)+metric('收藏',meta.stars.length)+metric('已学技巧',meta.learned.length)}</div>
     ${callBtn(()=>{storage.save();download(new Blob([JSON.stringify({v:2,prefs,meta,game:g})],{type:'application/json'}),'数独-'+dayKey()+'.json')},'导出当前进度','download','primary wide')}
     ${callBtn(()=>$('#dataFile').click(),'从备份恢复','upload','wide')}
@@ -426,6 +431,8 @@ function readBackup(data){
   for(const entryData of [...m.recent,...m.stars,...m.stats])entry(entryData);
   for(const r of Object.values(m.done))guard([r.elapsed,r.mistakes,r.hints,r.at].every(Number.isFinite));
   for(const [id,v] of Object.entries(m.saved))m.saved[id]=state(v);
+  if(m.borderPractice!=null)guard(Borders.valid(m.borderPractice));
+  if(m.readingPassed!=null)guard(Reading.valid(m.readingPassed));
   return {game:state(data.game),meta:m,prefs:p};
 }
 $('#dataFile').addEventListener('change',async e=>{

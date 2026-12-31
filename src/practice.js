@@ -37,6 +37,7 @@ function newGame(back=null,tab=0,only17=false,skill17=true){
     }));
   modal('new','新游戏',()=>segments(['按难度','按分数','链与环'],tab,go)+[tierList,chooseBand,specials][tab]()+
    '<div class="row">'+callBtn(()=>levelGrid('six',6,0,again),'六宫格','six','flex')+callBtn(()=>openEditor('',again),'自定义','pencil','flex')+'</div>'+
+   (tab===0?Borders.tile(again,'border-shortcut'):'')+
    '<div class="spread">'+callSm(()=>start(infoSample()),'17 数参考题','puzzle','blue')+callSm(()=>ratingDialog(again),'难度解析','bars','blue')+'</div>',{back,width:462});
 }
 function specialMenu(id,back,fixed=null,only17=false){
