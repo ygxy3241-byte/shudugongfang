@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f9fc">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:; base-uri 'none';form-action 'none'">
+<title>混沌边界与 28 个数独进阶方向</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#172f4c;--text:#344f6b;--soft:#5b7087;--bg:#f6f9fc;--line:#dce5ee;--blue:#165bbd;--tint:#eaf3ff;--teal:#006e64;--red:#bf3d39;--warm:#9f4b13}
+body{background:var(--bg);color:var(--ink);margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.65;overflow-wrap:anywhere}
+button,input,summary{font:inherit;color:inherit}button,summary,a{touch-action:manipulation;cursor:pointer}
+button{border:none;background:transparent;font-weight:600;min-height:43px;border-radius:11px;padding:8px 12px;line-height:1.4}button:hover{filter:brightness(.95)}
+button:disabled{opacity:.43;cursor:default}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #1872e581;outline-offset:2px}
+button.solid{background:var(--blue);color:#fff}button.flat,.flat{background:var(--tint);color:var(--blue)}button.muted{background:#eef2f7;color:#415775}
+a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(26px,6.2vw,34px);letter-spacing:-.025em;line-height:1.32}
+h2{font-size:21px;line-height:1.4}h3{font-size:17px}p{color:var(--text)}
+.wrap{max-width:700px;margin:auto;padding:0 16px calc(30px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;gap:10px;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:12px}
+header strong{font-size:17px;font-weight:740}header span{color:var(--soft);padding-left:10px;border-left:1px solid #b9cada;font-size:14px;line-height:1}
+header .logo{width:31px;height:31px}
+.print{margin-left:auto;color:var(--blue);font-size:14px;padding:7px;min-height:32px}
+nav{display:flex;align-items:center;position:sticky;top:0;background:var(--bg);border-bottom:1px solid #cad8e7;z-index:3;margin-bottom:22px}
+nav button{color:var(--soft);flex:1;position:relative;border-radius:0;padding:12px 3px;font-size:16px}
+nav button[aria-pressed=true]{color:var(--blue)}
+nav button[aria-pressed=true]:after{position:absolute;content:"";bottom:-1px;left:10%;width:80%;background:var(--blue);height:3px;border-radius:3px}
+.deck{font-size:16px;margin-top:9px;line-height:1.7}strong{font-weight:680}
+.i{display:inline-block;font-size:13px;letter-spacing:.045em;color:var(--blue);font-weight:680;padding-bottom:6px}
+.paper{background:white;border-radius:18px;border:1px solid var(--line);box-shadow:0 4px 10px #2b5d9210;margin:17px 0;padding:18px}
+.xrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btnrow{display:flex;gap:7px;align-items:center}.btnrow>*{flex:1}.switch{display:flex;gap:2px;padding:3px;background:#e9eff6;border-radius:12px}
+.switch button{flex:1;min-height:38px;white-space:nowrap;border-radius:10px;color:var(--soft);padding:6px 8px;font-size:15px}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #183f741e;color:var(--blue)}
+.rowgraphic{max-width:580px;margin:10px auto;display:block;width:100%}
+.caption{font-size:14px;color:var(--soft);line-height:1.6}
+.formula{line-height:1.55;font-size:18px;color:var(--ink);font-weight:700;background:#edf4fd;border-radius:12px;padding:13px 14px}
+.formula small{display:block;color:var(--text);font-size:15px;font-weight:400;margin-top:4px}
+.rules{display:grid;gap:12px;margin:15px 0}
+.rule{display:flex;gap:10px}.rule b{flex:none;text-align:center;background:var(--tint);color:var(--blue);width:25px;height:25px;border-radius:9px;font-size:15px;line-height:25px;margin-top:1px}
+.rule p{flex:1;line-height:1.66}.info{display:grid;gap:6px;padding-left:13px;border-left:3px solid #8ab5e8;font-size:14.5px;margin:18px 0;color:var(--soft)}
+.big{width:100%;font-size:17px;margin:2px 0;padding:13px 10px}
+.refs{margin-top:25px;padding-top:14px;border-top:1px solid var(--line);font-size:14px}
+.refs>a{display:inline-block;margin:5px 11px 5px 0}
+#exercise .deck{font-size:15px}
+#exercise h1{font-size:25px}
+#exercise .paper{padding:12px;margin:13px 0}
+#exercise .switch button{font-size:15px}
+.board{display:block;width:100%;max-width:398px;height:auto;margin:8px auto 3px;user-select:none}
+.board [data-i],.board [data-edge]{cursor:pointer}
+.board [data-edge]:hover .handle{fill:#7bb2ff}
+.pad{display:grid;grid-template-columns:repeat(4,1fr) 1.12fr;gap:6px;padding:1px 0 9px}
+.pad button{font-size:23px;min-height:44px;color:var(--blue);background:var(--tint);padding:6px 0}
+.pad button:last-child{font-size:15px;color:var(--soft);background:#eef2f6}
+#status{margin:0 2px 9px;line-height:1.55;font-size:14.5px;color:var(--text)}
+#status[data-level=bad]{color:#af2b24}#status[data-level=ok]{color:var(--teal)}
+.brief{font-size:14px;color:var(--soft);margin-bottom:9px}
+#notes{padding:9px 4px 12px;min-height:112px}
+#notes h3{font-size:17px;color:var(--blue);margin-bottom:4px}
+#notes p{font-size:15.5px}
+.tipline{margin:10px 3px 2px;font-size:14px;color:var(--soft)}
+#guideHead{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-left:4px}
+#guideHead strong{font-size:16px}#guideHead button{font-size:14px;padding:6px 10px;min-height:36px}
+.paper .compact{font-size:14px}
+#workButtons .btnrow button{padding:9px 5px;font-size:15px}
+#catalog .search{display:block;min-height:45px;width:100%;padding:9px 13px;background:white;border:1px solid #c9d8ea;border-radius:12px;margin:15px 0 10px;outline-offset:1px}
+.filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.filter button{background:#e6edf5;color:var(--text);font-size:14px;min-height:34px;padding:7px 12px;border-radius:18px}
+.filter button[aria-pressed=true]{background:#195fbe;color:white}
+.cluster{margin-top:23px}.cluster h2{font-size:20px}.intro{font-size:14.8px;margin:6px 0 13px;color:var(--text)}
+.entry{border:1px solid var(--line);background:white;border-radius:14px;margin:9px 0}
+.entry summary,.entry>div:first-child{display:flex;gap:10px;align-items:center;padding:12px 15px;line-height:1.4;font-weight:650;font-size:16.5px}
+.entry summary::marker{content:""}.entry summary::-webkit-details-marker{display:none}
+.entry summary:after{content:"+";margin-left:auto;font-size:22px;color:#457ab8;font-weight:400}.entry[open] summary:after{content:"−"}
+.num{font:600 14px/1.5 system-ui,sans-serif;letter-spacing:.02em;color:#155fb4;flex:none}
+.entry em{display:block;font-weight:450;color:var(--soft);font-size:13px;font-style:normal}
+.entrybody{margin:0 14px;padding:10px 0 14px;font-size:15.5px;color:var(--text);border-top:1px solid #ecf0f5;line-height:1.75}
+.entrybody b{color:var(--ink);font-weight:620}.entrybody a{display:block;width:max-content;margin-top:7px;font-size:14px}
+.micro{font-size:14px;color:var(--blue);padding:4px 0;min-height:32px}
+#indexInfo{margin:8px 0}.printonly{display:none}
+@media(max-width:480px){.wrap{padding-left:12px;padding-right:12px}.paper{padding:13px}.deck{font-size:15.5px}nav{margin-bottom:15px}
+nav button{font-size:15px}.filter button{font-size:13px;padding:6px 10px}#exercise .paper{padding:9px}.switch button{font-size:14px}.formula{font-size:17px}.caption{font-size:13.5px}}
+@media(max-width:355px){.wrap{padding-left:8px;padding-right:8px}nav button{font-size:14px}header{gap:7px}.switch button{font-size:13px}#exercise .switch button{font-size:14px}#workButtons .btnrow button{font-size:14px}.entry summary{font-size:15px}header span{padding-left:7px}}
+
+
+@page{size:600px 1092px;margin:0}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:white;font-family:"Noto Sans CJK SC",sans-serif}
+.wrap{display:none}.printonly{display:block}
+.sheet{display:flex;flex-direction:column;break-after:page;width:600px;height:1092px;padding:26px 32px 15px;gap:0}
+.sheet>*{flex:none}.sheet:last-child{break-after:auto}
+.stamp,.pf{display:flex;align-items:center;justify-content:space-between;color:#49637e;font-size:14px;letter-spacing:.015em;font-weight:560}
+.stamp{border-bottom:1px solid #d8e4f0;padding-bottom:8px;margin-bottom:16px;color:var(--blue);font-weight:650}
+.pf{border-top:1px solid #d8e4f0;margin-top:auto;padding-top:9px;font-size:13px}
+.pf a{text-decoration:none}
+.sheet .cluster{margin:0}.sheet h2,.sheet h1{font-size:26px}
+.sheet .intro{font-size:15px;line-height:1.5;margin:7px 0 11px}
+.sheet .entry{margin:0;border:none;border-radius:0;padding:8px 0 10px;border-top:1px solid #dde6f0}
+.sheet .entry>div:first-child{font-size:17.2px;line-height:1.38;padding:0;gap:9px}
+.sheet .entry em{display:inline;font-family:'Liberation Sans','Noto Sans CJK SC',sans-serif;font-size:13.5px;color:#506683;margin-left:10px;font-weight:500}
+.sheet .entrybody{margin:3px 0 0 0;line-height:1.52;font-size:15.6px;padding:0;border:none;text-wrap:pretty}
+.sheet .entrybody a{display:inline;font-size:13px;margin:0 0 0 6px;white-space:nowrap;text-decoration:none}
+.sheet .rules{gap:13px;margin:17px 0 12px}
+.sheet .paper{box-shadow:none;padding:13px 16px;margin:16px 0}
+.sheet .deck{font-size:17px;line-height:1.6}
+.sheet .rowgraphic{width:100%;margin:3px auto}
+.sheet .board{width:434px;margin:5px auto 1px}
+.sheet .guideone{margin:7px 0}.sheet .guideone h3{font-size:16.8px;color:var(--blue)}
+.sheet .guideone p{font-size:16px;line-height:1.57}.sheet .caption{margin-bottom:4px}
+.sheet .keyref{font-size:15.4px;margin:6px 0 9px;color:var(--text)}
+.sheet .keyref a{padding-right:10px;white-space:nowrap}
+.sheet .gloss{font-size:16px;margin:8px 0;line-height:1.55}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><svg xmlns="http://www.w3.org/2000/svg" class="logo" viewBox="0 0 32 32" aria-hidden="true">
+<rect width="32" height="32" rx="8" fill="#155bba"/><path d="M4 15H14V5M4 22H21V15H28M21 15V5M14 22V28" stroke="#d9ecff" stroke-width="2" fill="none"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#f6c369"/><rect x="23" y="20" width="4" height="4" rx="1" fill="white"/></svg>
+<strong>数独研习</strong><span>变型与进阶</span><button type="button" class="print" id="print" title="可在打印界面保存为 PDF">打印讲义</button></header>
+<nav aria-label="研习内容">
+<button data-tab="intro" aria-pressed="true">混沌边界</button><button data-tab="exercise" aria-pressed="false">动手划宫</button><button data-tab="catalog" aria-pressed="false">28 个方向</button>
+</nav>
+<main>
+<section id="intro">
+<span class="i">变型数独　/　边界和</span>
+<h1>宫界在哪儿？</h1>
+<p class="deck">「混沌边界」在这里指一种不预先画出宫界的数独。数字要推，哪些格子属于同一个宫也要推。</p>
+<div class="paper">
+<div class="switch" id="layer" aria-label="切换提示层数">
+<button data-layer="1" aria-pressed="false">单层提示</button><button data-layer="2" aria-pressed="true">双层提示</button></div>
+<div id="strip"></div>
+<div class="formula" id="math" aria-live="polite"></div>
+</div>
+<div id="explain">
+<h2>从盘外往里读</h2>
+<div class="rules">
+<div class="rule"><b>1</b><p><strong>先忘掉固定的九宫线。</strong>在常见的 9×9 题中，要划出九个上下左右连通的九格宫。每行、每列和每宫都填 1 至 9，各一次。对角接触不算连通。</p></div>
+<div class="rule"><b>2</b><p><strong>从提示所在的一侧出发。</strong>紧贴盘面的数，是从第一个格加到第一道宫界为止的和。遇到边界就停，不含跨过边界后的那一格。</p></div>
+<div class="rule"><b>3</b><p><strong>外层也从第一个格加起。</strong>双层题的外数一直加到第二道宫界。外数减内数才是中间一段的和。缺提示不等于和为零。</p></div>
+</div>
+</div>
+<div class="info">当内层是 1 或 2 时，第一段只能有一个格。因为同一行或列不能重复，两个不同正整数最少也要加到 3。若内层是 3，就可能是一个 3，也可能是 1 和 2。</div>
+<button class="solid big" data-go="exercise">试一题 4×4　→</button>
+<section class="refs">
+<h3>去哪里看原题</h3>
+<p>视频里称作「双层混沌边界」的例子是 cyboogie 设计的《Double-Stuffed Crust 11》。本页只用单行示意规则，练习题另行设计。</p>
+<a href="https://sudoku.coach/zh-cn/s/JUCo" target="_blank" rel="noopener noreferrer">Sudoku Coach 原题 ↗</a>
+<a href="https://www.bilibili.com/video/BV1RxSLz5Ev3/" target="_blank" rel="noopener noreferrer">双层题视频 ↗</a>
+<a href="https://www.bilibili.com/video/BV1LNSjzmEL1/" target="_blank" rel="noopener noreferrer">单层题视频 ↗</a>
+<p class="caption">「混沌构造」的范围更广，也可能用箭头、点或其他条件定宫界。<a href="https://logic-masters.de/Raetselportal/Raetsel/zeigen.php?id=000WS5&amp;chlang=en" target="_blank" rel="noopener noreferrer">另一种例题 ↗</a></p>
+</section>
+</section>
+<section id="exercise" hidden>
+<h1>四个宫，每宫四格</h1>
+<p class="deck">每行、每列、每个连通的宫各填一次 1 至 4。内数加到第一道边界，外数加到第二道。留白没有额外要求。</p>
+<div class="paper">
+<div class="switch" id="modes" aria-label="作答方式"><button data-mode="digit" aria-pressed="true">填数字</button><button data-mode="wall" aria-pressed="false">划宫界</button></div>
+<div id="guideHead" hidden><strong id="nstep"></strong><button class="flat" id="returnWork">回到我的盘面</button></div>
+<div id="board"></div>
+<div id="workButtons">
+<div class="pad" id="pad"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><button data-n="0">擦除</button></div>
+<p id="status" role="status"></p>
+<div class="btnrow"><button class="muted" id="undo">撤销</button><button class="flat" id="check">检查</button><button class="solid" id="demo">看推理</button></div>
+<div class="xrow tipline"><span>可反复试填，讲解不会改动答案。</span><button class="micro" id="reset">重置</button></div>
+</div>
+<div id="guideButtons" hidden>
+<div id="notes" aria-live="polite"></div>
+<div class="btnrow"><button class="flat" id="prev">上一步</button><button class="solid" id="next">下一步</button></div>
+</div>
+</div>
+<p class="caption">本题已枚举所有合法数字及连通分宫，只有一组完整解。当前练习仅在此页暂存，刷新后重新开始。</p>
+<button class="flat big" style="margin-top:14px" data-go="catalog">再看标准数独技巧　→</button>
+</section>
+<section id="catalog" hidden>
+<span class="i">标准数独　/　进阶阅读</span><h1>链与环之后学什么</h1>
+<p class="deck">对照 1.0.6 的 78 个教学条目整理出 28 个可补学的方向。部分结构可以由通用链推出。点开查看识别方法、成立条件与原文。</p>
+<div class="info">建议先看 01、02、03。先学怎样补出一段弱链，再补一段强链，最后把奇数环变成删数依据。</div>
+<input id="find" class="search" type="search" autocomplete="off" aria-label="查技巧" placeholder="搜名称或关键词，例如 奇环、AHS、唯一性">
+<div class="filter" aria-label="按技巧分组"><button data-filter="-1" aria-pressed="true">全部</button><button data-filter="0">链与环</button><button data-filter="1">唯一性</button><button data-filter="2">数组与鱼</button><button data-filter="3">综合</button></div>
+<div class="xrow"><span class="caption" id="count" role="status">28 个方向</span><button id="expand" class="micro">全部展开</button></div>
+<div id="library"><section data-scope="0" class="cluster"><h2>链与环</h2><p class="intro">先看链里缺的是哪一段关系。能证明“两端不能同时为假”，就有强关系。能证明“两端不能同时为真”，就有弱关系。</p><details data-term="隐性待定数组链 AHS Chain 同一宫的 2、7 只能去三个格。 2、7 至少占其中两格。若其中一格填 5，另两格就要留给 2、7。因此在另一个格填 9 会冲突，这两个外来候选之间可接弱链。" class="entry"><summary><span class="num">01</span><span>隐性待定数组链<em>AHS Chain</em></span></summary><div class="entrybody"><b>同一宫的 2、7 只能去三个格。</b> 2、7 至少占其中两格。若其中一格填 5，另两格就要留给 2、7。因此在另一个格填 9 会冲突，这两个外来候选之间可接弱链。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/05-almost-hidden-set-chain.md">中文推导 ↗</a></div></details><details data-term="待定唯一矩形链 AUR Chain 已知唯一解，矩形四格都含 3、8，此外仅有两处额外候选。 若两处额外候选都不成立，四格就只能交替填 3、8，互换后会得到第二解。于是两处额外候选至少一处成立，可以接强链。" class="entry"><summary><span class="num">02</span><span>待定唯一矩形链<em>AUR Chain</em></span></summary><div class="entrybody"><b>已知唯一解，矩形四格都含 3、8，此外仅有两处额外候选。</b> 若两处额外候选都不成立，四格就只能交替填 3、8，互换后会得到第二解。于是两处额外候选至少一处成立，可以接强链。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/07-almost-unique-rectangle-chain.md">中文推导 ↗</a></div></details><details data-term="守护者 Guardians 追同一个数字，找一圈奇数个位置。 暂时去掉几处额外落点。若环上相邻两点都变成恰一真，绕一圈就会与起点矛盾。那些额外落点里至少一处为真。与它们全部冲突的候选可删。" class="entry"><summary><span class="num">03</span><span>守护者<em>Guardians</em></span></summary><div class="entrybody"><b>追同一个数字，找一圈奇数个位置。</b> 暂时去掉几处额外落点。若环上相邻两点都变成恰一真，绕一圈就会与起点矛盾。那些额外落点里至少一处为真。与它们全部冲突的候选可删。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/rank-theory/05-guardian-logic/01-reasoning-of-guardian.md">中文推导 ↗</a></div></details><details data-term="双值奇环 Bivalue Oddagon 奇数个格子首尾相接，每对相邻格互见。 若去掉额外候选后，各格只剩同一对数，就必须轮换填数，最后首尾冲突。至少一处额外候选要成立。这个结论不依赖唯一解。" class="entry"><summary><span class="num">04</span><span>双值奇环<em>Bivalue Oddagon</em></span></summary><div class="entrybody"><b>奇数个格子首尾相接，每对相邻格互见。</b> 若去掉额外候选后，各格只剩同一对数，就必须轮换填数，最后首尾冲突。至少一处额外候选要成立。这个结论不依赖唯一解。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/rank-theory/05-guardian-logic/02-reasoning-of-bivalue-oddagon.md">中文推导 ↗</a></div></details><details data-term="多重染色 Multi Colors 同一个数有两条互不相连的共轭链。 两条链分别用两对颜色。若第一条链的一种颜色，同时看见第二条链的两种颜色，那种颜色会堵死第二条链，可以整色排除。" class="entry"><summary><span class="num">05</span><span>多重染色<em>Multi Colors</em></span></summary><div class="entrybody"><b>同一个数有两条互不相连的共轭链。</b> 两条链分别用两对颜色。若第一条链的一种颜色，同时看见第二条链的两种颜色，那种颜色会堵死第二条链，可以整色排除。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_col.php#mc">HoDoKu ↗</a></div></details><details data-term="毛刺数组链 Burred Subset Chain 两个格分别有 2、8 和 2、5、8，且同处一行。 若额外的 5 不成立，这两格就锁定为 2、8。把“5 成立”和“数对成立”当作两端，沿着数对带来的删数接下去。" class="entry"><summary><span class="num">06</span><span>毛刺数组链<em>Burred Subset Chain</em></span></summary><div class="entrybody"><b>两个格分别有 2、8 和 2、5、8，且同处一行。</b> 若额外的 5 不成立，这两格就锁定为 2、8。把“5 成立”和“数对成立”当作两端，沿着数对带来的删数接下去。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/06-burred-subset-chain.md">中文推导 ↗</a></div></details><details data-term="短链翼的四种形状 M / S / L / H-Wing 关注三段强链之间怎样换数字。 这些命名帮助辨认短链。比如 S-Wing 的六个节点依次可写为 3、3、3、7、7、7。要核对每一段强弱关系，再按首尾决定能删什么。" class="entry"><summary><span class="num">07</span><span>短链翼的四种形状<em>M / S / L / H-Wing</em></span></summary><div class="entrybody"><b>关注三段强链之间怎样换数字。</b> 这些命名帮助辨认短链。比如 S-Wing 的六个节点依次可写为 3、3、3、7、7、7。要核对每一段强弱关系，再按首尾决定能删什么。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/02-x-chain-and-multidigit-chain/04-named-multidigit-chain.md">中文推导 ↗</a></div></details></section><section data-scope="1" class="cluster"><h2>唯一性</h2><p class="intro">本组只用于确认有唯一解的标准数独。矩形的四角要跨两行、两列、恰好两宫。用于交换的格子都不能是原题给定数。</p><details data-term="唯一矩形 Ⅴ 型 UR Type 5 两个对角或其中三格有同一个额外数。 若矩形除基本数对外只有这一个额外数字，它至少要在一处成立。可从所有额外落点都能看见的外格里删掉它。" class="entry"><summary><span class="num">08</span><span>唯一矩形 Ⅴ 型<em>UR Type 5</em></span></summary><div class="entrybody"><b>两个对角或其中三格有同一个额外数。</b> 若矩形除基本数对外只有这一个额外数字，它至少要在一处成立。可从所有额外落点都能看见的外格里删掉它。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_ur.php#u5">HoDoKu ↗</a></div></details><details data-term="唯一矩形 Ⅵ 型 UR Type 6 只有对角两格有额外数。 若基本数对中的 3 在相关两行和两列都只能落在矩形四角，把 3 放到一个带额外数的角就会迫使对角也填 3。为避免可交换的矩形，这两个角都删 3。" class="entry"><summary><span class="num">09</span><span>唯一矩形 Ⅵ 型<em>UR Type 6</em></span></summary><div class="entrybody"><b>只有对角两格有额外数。</b> 若基本数对中的 3 在相关两行和两列都只能落在矩形四角，把 3 放到一个带额外数的角就会迫使对角也填 3。为避免可交换的矩形，这两个角都删 3。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_ur.php#u6">HoDoKu ↗</a></div></details><details data-term="隐藏唯一矩形 Hidden Rectangle 选一个纯数对角，检查它的对角。 设纯数对是 2、6。若对角所在行、列的 2 均只在矩形中出现，且四角都保留这对数，那么对角填 6 会锁成可交换矩形，可排除该 6。" class="entry"><summary><span class="num">10</span><span>隐藏唯一矩形<em>Hidden Rectangle</em></span></summary><div class="entrybody"><b>选一个纯数对角，检查它的对角。</b> 设纯数对是 2、6。若对角所在行、列的 2 均只在矩形中出现，且四角都保留这对数，那么对角填 6 会锁成可交换矩形，可排除该 6。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_ur.php#hr">HoDoKu ↗</a></div></details><details data-term="可规避矩形 Avoidable Rectangle 已有几格是自己推出来的数字。 看两个数字能否在四角交替。若填完最后一角就可以整体对调而不动任何原题数字，排除这种填法。先分清原题数和自己填的数。" class="entry"><summary><span class="num">11</span><span>可规避矩形<em>Avoidable Rectangle</em></span></summary><div class="entrybody"><b>已有几格是自己推出来的数字。</b> 看两个数字能否在四角交替。若填完最后一角就可以整体对调而不动任何原题数字，排除这种填法。先分清原题数和自己填的数。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_ur.php#ar">HoDoKu ↗</a></div></details><details data-term="待定可规避矩形链 AAR Chain 某两个候选同时成立才会补成可规避矩形。 确认四格交换后仍满足所有限制，这两个候选就不能同时为真。即使它们不同行、不同列也不同宫，也能以弱链相连。" class="entry"><summary><span class="num">12</span><span>待定可规避矩形链<em>AAR Chain</em></span></summary><div class="entrybody"><b>某两个候选同时成立才会补成可规避矩形。</b> 确认四格交换后仍满足所有限制，这两个候选就不能同时为真。即使它们不同行、不同列也不同宫，也能以弱链相连。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/08-almost-avoidable-rectangle-chain.md">中文推导 ↗</a></div></details><details data-term="唯一环 Unique Loop 查一条偶数格的环，环中主体为同一对数字。 需要验证交替填完后，每个相关行、列、宫都能保持不变地交换这两个数字。一旦可交换，额外候选中至少一处要成立。它和连续环的依据不同。" class="entry"><summary><span class="num">13</span><span>唯一环<em>Unique Loop</em></span></summary><div class="entrybody"><b>查一条偶数格的环，环中主体为同一对数字。</b> 需要验证交替填完后，每个相关行、列、宫都能保持不变地交换这两个数字。一旦可交换，额外候选中至少一处要成立。它和连续环的依据不同。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/06-unique-loop/01-reasoning-of-unique-loop.md">中文推导 ↗</a></div></details><details data-term="拓展矩形 Extended Rectangle 从 2×2 扩展到 2×3 等多格结构。 检查两排之间是否存在一套保留每行、列、宫数字的交换。只有证明会出现第二解，才可排除触发交换的填法。仅有六个格子形似矩形还不够。" class="entry"><summary><span class="num">14</span><span>拓展矩形<em>Extended Rectangle</em></span></summary><div class="entrybody"><b>从 2×2 扩展到 2×3 等多格结构。</b> 检查两排之间是否存在一套保留每行、列、宫数字的交换。只有证明会出现第二解，才可排除触发交换的填法。仅有六个格子形似矩形还不够。 <a rel="noopener noreferrer" target="_blank" href="https://www.sudokuwiki.org/Extended_Unique_Rectangles">SudokuWiki ↗</a></div></details></section><section data-scope="2" class="cluster"><h2>数组与鱼</h2><p class="intro">先查某个数字最多能出现几次，再对比必须填几个位置。涉及鱼鳍时，鳍成立与不成立的情况都要覆盖。</p><details data-term="均衡数对 Aligned Pair Exclusion 从两个格的候选组合入手。 若甲填 2、乙填 7，会让同时看见它们的一个 2、7 双值格无数可填，那么这个组合不合法。要删甲的 2，须连同乙的其他所有搭配都排除。" class="entry"><summary><span class="num">15</span><span>均衡数对<em>Aligned Pair Exclusion</em></span></summary><div class="entrybody"><b>从两个格的候选组合入手。</b> 若甲填 2、乙填 7，会让同时看见它们的一个 2、7 双值格无数可填，那么这个组合不合法。要删甲的 2，须连同乙的其他所有搭配都排除。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/13-aligned-exclusion.md">中文推导 ↗</a></div></details><details data-term="烟花数组 Fireworks 一行和一列交在同一宫，宫外各有一个突出格。 对所选三个数字，若每个数字在这行、这列的宫外落点分别都只可能在对应的突出格，便要在交点或两个突出格中出现。三数占三格后可清除其余候选。" class="entry"><summary><span class="num">16</span><span>烟花数组<em>Fireworks</em></span></summary><div class="entrybody"><b>一行和一列交在同一宫，宫外各有一个突出格。</b> 对所选三个数字，若每个数字在这行、这列的宫外落点分别都只可能在对应的突出格，便要在交点或两个突出格中出现。三数占三格后可清除其余候选。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/14-firework-subset/01-reasoning-of-firework-subset.md">中文推导 ↗</a></div></details><details data-term="跨区数组 DDS 几格分属不同区域，候选种类数等于格数。 再逐个证明每种数在所选格中最多出现一次，才可认定每种都要出现。某数的所有可能位置都看见的外格，不能再填这个数。" class="entry"><summary><span class="num">17</span><span>跨区数组<em>DDS</em></span></summary><div class="entrybody"><b>几格分属不同区域，候选种类数等于格数。</b> 再逐个证明每种数在所选格中最多出现一次，才可认定每种都要出现。某数的所有可能位置都看见的外格，不能再填这个数。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/11-distributed-disjoint-subset.md">中文推导 ↗</a></div></details><details data-term="宫内鱼 Franken Fish 把九宫也用作鱼形的基础区域或覆盖区域。 例如两列加一宫作为三个基础区域，再用三行去覆盖。先确认三个基础区域确实需要三次独立落点。还有鱼鳍时，须额外处理。" class="entry"><summary><span class="num">18</span><span>宫内鱼<em>Franken Fish</em></span></summary><div class="entrybody"><b>把九宫也用作鱼形的基础区域或覆盖区域。</b> 例如两列加一宫作为三个基础区域，再用三行去覆盖。先确认三个基础区域确实需要三次独立落点。还有鱼鳍时，须额外处理。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_fishc.php#ff">HoDoKu ↗</a></div></details><details data-term="交叉鱼 Mutant Fish 行与列可以出现在同一侧，宫也可参与。 不像标准鱼那样只用行对列。先标清哪些区域需要落点、哪些区域容纳落点，尤其要检查交叠处能否被重复计数。" class="entry"><summary><span class="num">19</span><span>交叉鱼<em>Mutant Fish</em></span></summary><div class="entrybody"><b>行与列可以出现在同一侧，宫也可参与。</b> 不像标准鱼那样只用行对列。先标清哪些区域需要落点、哪些区域容纳落点，尤其要检查交叠处能否被重复计数。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_fishc.php#mf">HoDoKu ↗</a></div></details><details data-term="孪生鱼 Siamese Fish 同一批候选可形成两套相近的带鳍鱼。 保持基础区域，改换一个覆盖区域。两套鱼分别找鳍和各自的删除目标，每套都独立成立时，可以合并两套删数。" class="entry"><summary><span class="num">20</span><span>孪生鱼<em>Siamese Fish</em></span></summary><div class="entrybody"><b>同一批候选可形成两套相近的带鳍鱼。</b> 保持基础区域，改换一个覆盖区域。两套鱼分别找鳍和各自的删除目标，每套都独立成立时，可以合并两套删数。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_fishc.php#sf">HoDoKu ↗</a></div></details><details data-term="毛刺鱼 Kraken Fish 带鳍鱼本来能删一个候选，但目标看不见所有鳍。 把情况分完。若所有鳍为假，普通鱼会删掉它。再逐个假设某个鳍为真，如果每个分支都能沿链排除同一目标，就可删。" class="entry"><summary><span class="num">21</span><span>毛刺鱼<em>Kraken Fish</em></span></summary><div class="entrybody"><b>带鳍鱼本来能删一个候选，但目标看不见所有鳍。</b> 把情况分完。若所有鳍为假，普通鱼会删掉它。再逐个假设某个鳍为真，如果每个分支都能沿链排除同一目标，就可删。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_last.php#kf">HoDoKu ↗</a></div></details></section><section data-scope="3" class="cluster"><h2>综合推理</h2><p class="intro">把多条推论或更大的候选结构放在一起核对。这一组适合在短链用熟后学习。这里只列识别线索，完整条件见原文。</p><details data-term="强制网 Forcing Net 一条推理需要同时用到前面两个或更多结果。 例如假设甲成立，同时排除乙和丙。某行的 5 原有三处，乙、丙都消失后才剩下最后一处。把共同前提和两个分支一起保留，才能解释这一步。" class="entry"><summary><span class="num">22</span><span>强制网<em>Forcing Net</em></span></summary><div class="entrybody"><b>一条推理需要同时用到前面两个或更多结果。</b> 例如假设甲成立，同时排除乙和丙。某行的 5 原有三处，乙、丙都消失后才剩下最后一处。把共同前提和两个分支一起保留，才能解释这一步。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_last.php#fn">HoDoKu ↗</a></div></details><details data-term="孪生双值链 Twinned XY-Chains 两条潜在的双值环共享部分格子。 对关键候选分别讨论，观察一侧形成环时如何限制另一侧。只采纳所有可能情况都成立的结果。外形是两行三列并不能保证删数成立。" class="entry"><summary><span class="num">23</span><span>孪生双值链<em>Twinned XY-Chains</em></span></summary><div class="entrybody"><b>两条潜在的双值环共享部分格子。</b> 对关键候选分别讨论，观察一侧形成环时如何限制另一侧。只采纳所有可能情况都成立的结果。外形是两行三列并不能保证删数成立。 <a rel="noopener noreferrer" target="_blank" href="https://www.sudokuwiki.org/Twinned_XY_Chains">SudokuWiki ↗</a></div></details><details data-term="模板叠加 Pattern Overlay 只考虑一个数字在完整盘面上的所有可行布局。 逐一核对每行、每列、每宫恰好放一次该数的布局。存在可行布局时，所有布局都不使用的位置可删，所有布局都使用的位置可填。" class="entry"><summary><span class="num">24</span><span>模板叠加<em>Pattern Overlay</em></span></summary><div class="entrybody"><b>只考虑一个数字在完整盘面上的所有可行布局。</b> 逐一核对每行、每列、每宫恰好放一次该数的布局。存在可行布局时，所有布局都不使用的位置可删，所有布局都使用的位置可填。 <a rel="noopener noreferrer" target="_blank" href="https://www.sudokuwiki.org/Pattern_Overlay">SudokuWiki ↗</a></div></details><details data-term="多区域锁定集 MSLS 把若干行、列或宫中的多个数字一起计数。 若必须完成的填数次数刚好用尽所有可用位置的容量，就没有余量给额外候选。需先检查交叉格和重叠覆盖，避免把同一位置算两次。" class="entry"><summary><span class="num">25</span><span>多区域锁定集<em>MSLS</em></span></summary><div class="entrybody"><b>把若干行、列或宫中的多个数字一起计数。</b> 若必须完成的填数次数刚好用尽所有可用位置的容量，就没有余量给额外候选。需先检查交叉格和重叠覆盖，避免把同一位置算两次。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/rank-theory/06-multisector-locked-set/02-reasoning-of-multisector-locked-set.md">中文推导 ↗</a></div></details><details data-term="多米诺环 SK Loop 在四个宫里的矩形四角附近，寻找成对出现的候选组。 跟踪行、列与宫之间各组能容纳的数字个数。只有证明这些组恰好闭合、容量都用尽，才能排除组外与之竞争的候选。" class="entry"><summary><span class="num">26</span><span>多米诺环<em>SK Loop</em></span></summary><div class="entrybody"><b>在四个宫里的矩形四角附近，寻找成对出现的候选组。</b> 跟踪行、列与宫之间各组能容纳的数字个数。只有证明这些组恰好闭合、容量都用尽，才能排除组外与之竞争的候选。 <a rel="noopener noreferrer" target="_blank" href="https://www.sudokuwiki.org/SK_Loops">SudokuWiki ↗</a></div></details><details data-term="飞鱼 Exocet 先找一对基准格、两个目标格和相关交叉区域。 在基本型中，逐个验证基准候选在交叉区域的出现上限，证明基准格实际使用的两个数字也必须落在目标格。不能只凭形状删数。" class="entry"><summary><span class="num">27</span><span>飞鱼<em>Exocet</em></span></summary><div class="entrybody"><b>先找一对基准格、两个目标格和相关交叉区域。</b> 在基本型中，逐个验证基准候选在交叉区域的出现上限，证明基准格实际使用的两个数字也必须落在目标格。不能只凭形状删数。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/exocet/01-reasoning-of-exocet.md">中文推导 ↗</a></div></details><details data-term="双飞鱼 Double Exocet 两套经过验证的飞鱼共享关键候选或交叉区域。 分别证明两套基准格与目标格的限制，再检查共享区域中哪些选择不能兼容。先读懂单个飞鱼，再看双飞鱼的联动。" class="entry"><summary><span class="num">28</span><span>双飞鱼<em>Double Exocet</em></span></summary><div class="entrybody"><b>两套经过验证的飞鱼共享关键候选或交叉区域。</b> 分别证明两套基准格与目标格的限制，再检查共享区域中哪些选择不能兼容。先读懂单个飞鱼，再看双飞鱼的联动。 <a rel="noopener noreferrer" target="_blank" href="https://www.sudokuwiki.org/Double_Exocet">SudokuWiki ↗</a></div></details></section></div>
+<div class="info" id="indexInfo">术语提醒　中文教程里的「异数链」常指用到不同数字的链，即使首尾相同也算。1.0.6 的「按类型找 → 异数链」专找首尾异数且互见的 AIC Ⅱ型。<a href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/02-x-chain-and-multidigit-chain/01-definition-of-x-chain-and-multidigit-chain.md" target="_blank" rel="noopener noreferrer">参考定义 ↗</a></div>
+<div class="refs"><h3>继续阅读</h3>
+<a href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/SUMMARY.md" target="_blank" rel="noopener noreferrer">中文教程目录 ↗</a>
+<a href="https://hodoku.sourceforge.net/en/techniques.php" target="_blank" rel="noopener noreferrer">HoDoKu ↗</a>
+<a href="https://www.sudokuwiki.org/Strategy_Families" target="_blank" rel="noopener noreferrer">SudokuWiki ↗</a>
+</div>
+</section>
+</main>
+</div>
+<div class="printonly" id="printonly"></div>
+<script type="text/plain" id="printlib"><section data-scope="0" class="cluster"><h2>链与环</h2><p class="intro">先看链里缺的是哪一段关系。能证明“两端不能同时为假”，就有强关系。能证明“两端不能同时为真”，就有弱关系。</p><div data-term="隐性待定数组链 AHS Chain 同一宫的 2、7 只能去三个格。 2、7 至少占其中两格。若其中一格填 5，另两格就要留给 2、7。因此在另一个格填 9 会冲突，这两个外来候选之间可接弱链。" class="entry"><div><span class="num">01</span><span>隐性待定数组链<em>AHS Chain</em></span></div><div class="entrybody"><b>同一宫的 2、7 只能去三个格。</b> 2、7 至少占其中两格。若其中一格填 5，另两格就要留给 2、7。因此在另一个格填 9 会冲突，这两个外来候选之间可接弱链。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/05-almost-hidden-set-chain.md">中文推导 ↗</a></div></div><div data-term="待定唯一矩形链 AUR Chain 已知唯一解，矩形四格都含 3、8，此外仅有两处额外候选。 若两处额外候选都不成立，四格就只能交替填 3、8，互换后会得到第二解。于是两处额外候选至少一处成立，可以接强链。" class="entry"><div><span class="num">02</span><span>待定唯一矩形链<em>AUR Chain</em></span></div><div class="entrybody"><b>已知唯一解，矩形四格都含 3、8，此外仅有两处额外候选。</b> 若两处额外候选都不成立，四格就只能交替填 3、8，互换后会得到第二解。于是两处额外候选至少一处成立，可以接强链。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/07-almost-unique-rectangle-chain.md">中文推导 ↗</a></div></div><div data-term="守护者 Guardians 追同一个数字，找一圈奇数个位置。 暂时去掉几处额外落点。若环上相邻两点都变成恰一真，绕一圈就会与起点矛盾。那些额外落点里至少一处为真。与它们全部冲突的候选可删。" class="entry"><div><span class="num">03</span><span>守护者<em>Guardians</em></span></div><div class="entrybody"><b>追同一个数字，找一圈奇数个位置。</b> 暂时去掉几处额外落点。若环上相邻两点都变成恰一真，绕一圈就会与起点矛盾。那些额外落点里至少一处为真。与它们全部冲突的候选可删。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/rank-theory/05-guardian-logic/01-reasoning-of-guardian.md">中文推导 ↗</a></div></div><div data-term="双值奇环 Bivalue Oddagon 奇数个格子首尾相接，每对相邻格互见。 若去掉额外候选后，各格只剩同一对数，就必须轮换填数，最后首尾冲突。至少一处额外候选要成立。这个结论不依赖唯一解。" class="entry"><div><span class="num">04</span><span>双值奇环<em>Bivalue Oddagon</em></span></div><div class="entrybody"><b>奇数个格子首尾相接，每对相邻格互见。</b> 若去掉额外候选后，各格只剩同一对数，就必须轮换填数，最后首尾冲突。至少一处额外候选要成立。这个结论不依赖唯一解。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/rank-theory/05-guardian-logic/02-reasoning-of-bivalue-oddagon.md">中文推导 ↗</a></div></div><div data-term="多重染色 Multi Colors 同一个数有两条互不相连的共轭链。 两条链分别用两对颜色。若第一条链的一种颜色，同时看见第二条链的两种颜色，那种颜色会堵死第二条链，可以整色排除。" class="entry"><div><span class="num">05</span><span>多重染色<em>Multi Colors</em></span></div><div class="entrybody"><b>同一个数有两条互不相连的共轭链。</b> 两条链分别用两对颜色。若第一条链的一种颜色，同时看见第二条链的两种颜色，那种颜色会堵死第二条链，可以整色排除。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_col.php#mc">HoDoKu ↗</a></div></div><div data-term="毛刺数组链 Burred Subset Chain 两个格分别有 2、8 和 2、5、8，且同处一行。 若额外的 5 不成立，这两格就锁定为 2、8。把“5 成立”和“数对成立”当作两端，沿着数对带来的删数接下去。" class="entry"><div><span class="num">06</span><span>毛刺数组链<em>Burred Subset Chain</em></span></div><div class="entrybody"><b>两个格分别有 2、8 和 2、5、8，且同处一行。</b> 若额外的 5 不成立，这两格就锁定为 2、8。把“5 成立”和“数对成立”当作两端，沿着数对带来的删数接下去。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/06-burred-subset-chain.md">中文推导 ↗</a></div></div><div data-term="短链翼的四种形状 M / S / L / H-Wing 关注三段强链之间怎样换数字。 这些命名帮助辨认短链。比如 S-Wing 的六个节点依次可写为 3、3、3、7、7、7。要核对每一段强弱关系，再按首尾决定能删什么。" class="entry"><div><span class="num">07</span><span>短链翼的四种形状<em>M / S / L / H-Wing</em></span></div><div class="entrybody"><b>关注三段强链之间怎样换数字。</b> 这些命名帮助辨认短链。比如 S-Wing 的六个节点依次可写为 3、3、3、7、7、7。要核对每一段强弱关系，再按首尾决定能删什么。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/02-x-chain-and-multidigit-chain/04-named-multidigit-chain.md">中文推导 ↗</a></div></div></section><section data-scope="1" class="cluster"><h2>唯一性</h2><p class="intro">本组只用于确认有唯一解的标准数独。矩形的四角要跨两行、两列、恰好两宫。用于交换的格子都不能是原题给定数。</p><div data-term="唯一矩形 Ⅴ 型 UR Type 5 两个对角或其中三格有同一个额外数。 若矩形除基本数对外只有这一个额外数字，它至少要在一处成立。可从所有额外落点都能看见的外格里删掉它。" class="entry"><div><span class="num">08</span><span>唯一矩形 Ⅴ 型<em>UR Type 5</em></span></div><div class="entrybody"><b>两个对角或其中三格有同一个额外数。</b> 若矩形除基本数对外只有这一个额外数字，它至少要在一处成立。可从所有额外落点都能看见的外格里删掉它。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_ur.php#u5">HoDoKu ↗</a></div></div><div data-term="唯一矩形 Ⅵ 型 UR Type 6 只有对角两格有额外数。 若基本数对中的 3 在相关两行和两列都只能落在矩形四角，把 3 放到一个带额外数的角就会迫使对角也填 3。为避免可交换的矩形，这两个角都删 3。" class="entry"><div><span class="num">09</span><span>唯一矩形 Ⅵ 型<em>UR Type 6</em></span></div><div class="entrybody"><b>只有对角两格有额外数。</b> 若基本数对中的 3 在相关两行和两列都只能落在矩形四角，把 3 放到一个带额外数的角就会迫使对角也填 3。为避免可交换的矩形，这两个角都删 3。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_ur.php#u6">HoDoKu ↗</a></div></div><div data-term="隐藏唯一矩形 Hidden Rectangle 选一个纯数对角，检查它的对角。 设纯数对是 2、6。若对角所在行、列的 2 均只在矩形中出现，且四角都保留这对数，那么对角填 6 会锁成可交换矩形，可排除该 6。" class="entry"><div><span class="num">10</span><span>隐藏唯一矩形<em>Hidden Rectangle</em></span></div><div class="entrybody"><b>选一个纯数对角，检查它的对角。</b> 设纯数对是 2、6。若对角所在行、列的 2 均只在矩形中出现，且四角都保留这对数，那么对角填 6 会锁成可交换矩形，可排除该 6。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_ur.php#hr">HoDoKu ↗</a></div></div><div data-term="可规避矩形 Avoidable Rectangle 已有几格是自己推出来的数字。 看两个数字能否在四角交替。若填完最后一角就可以整体对调而不动任何原题数字，排除这种填法。先分清原题数和自己填的数。" class="entry"><div><span class="num">11</span><span>可规避矩形<em>Avoidable Rectangle</em></span></div><div class="entrybody"><b>已有几格是自己推出来的数字。</b> 看两个数字能否在四角交替。若填完最后一角就可以整体对调而不动任何原题数字，排除这种填法。先分清原题数和自己填的数。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_ur.php#ar">HoDoKu ↗</a></div></div><div data-term="待定可规避矩形链 AAR Chain 某两个候选同时成立才会补成可规避矩形。 确认四格交换后仍满足所有限制，这两个候选就不能同时为真。即使它们不同行、不同列也不同宫，也能以弱链相连。" class="entry"><div><span class="num">12</span><span>待定可规避矩形链<em>AAR Chain</em></span></div><div class="entrybody"><b>某两个候选同时成立才会补成可规避矩形。</b> 确认四格交换后仍满足所有限制，这两个候选就不能同时为真。即使它们不同行、不同列也不同宫，也能以弱链相连。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/chain-theory/08-almost-avoidable-rectangle-chain.md">中文推导 ↗</a></div></div><div data-term="唯一环 Unique Loop 查一条偶数格的环，环中主体为同一对数字。 需要验证交替填完后，每个相关行、列、宫都能保持不变地交换这两个数字。一旦可交换，额外候选中至少一处要成立。它和连续环的依据不同。" class="entry"><div><span class="num">13</span><span>唯一环<em>Unique Loop</em></span></div><div class="entrybody"><b>查一条偶数格的环，环中主体为同一对数字。</b> 需要验证交替填完后，每个相关行、列、宫都能保持不变地交换这两个数字。一旦可交换，额外候选中至少一处要成立。它和连续环的依据不同。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/06-unique-loop/01-reasoning-of-unique-loop.md">中文推导 ↗</a></div></div><div data-term="拓展矩形 Extended Rectangle 从 2×2 扩展到 2×3 等多格结构。 检查两排之间是否存在一套保留每行、列、宫数字的交换。只有证明会出现第二解，才可排除触发交换的填法。仅有六个格子形似矩形还不够。" class="entry"><div><span class="num">14</span><span>拓展矩形<em>Extended Rectangle</em></span></div><div class="entrybody"><b>从 2×2 扩展到 2×3 等多格结构。</b> 检查两排之间是否存在一套保留每行、列、宫数字的交换。只有证明会出现第二解，才可排除触发交换的填法。仅有六个格子形似矩形还不够。 <a rel="noopener noreferrer" target="_blank" href="https://www.sudokuwiki.org/Extended_Unique_Rectangles">SudokuWiki ↗</a></div></div></section><section data-scope="2" class="cluster"><h2>数组与鱼</h2><p class="intro">先查某个数字最多能出现几次，再对比必须填几个位置。涉及鱼鳍时，鳍成立与不成立的情况都要覆盖。</p><div data-term="均衡数对 Aligned Pair Exclusion 从两个格的候选组合入手。 若甲填 2、乙填 7，会让同时看见它们的一个 2、7 双值格无数可填，那么这个组合不合法。要删甲的 2，须连同乙的其他所有搭配都排除。" class="entry"><div><span class="num">15</span><span>均衡数对<em>Aligned Pair Exclusion</em></span></div><div class="entrybody"><b>从两个格的候选组合入手。</b> 若甲填 2、乙填 7，会让同时看见它们的一个 2、7 双值格无数可填，那么这个组合不合法。要删甲的 2，须连同乙的其他所有搭配都排除。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/13-aligned-exclusion.md">中文推导 ↗</a></div></div><div data-term="烟花数组 Fireworks 一行和一列交在同一宫，宫外各有一个突出格。 对所选三个数字，若每个数字在这行、这列的宫外落点分别都只可能在对应的突出格，便要在交点或两个突出格中出现。三数占三格后可清除其余候选。" class="entry"><div><span class="num">16</span><span>烟花数组<em>Fireworks</em></span></div><div class="entrybody"><b>一行和一列交在同一宫，宫外各有一个突出格。</b> 对所选三个数字，若每个数字在这行、这列的宫外落点分别都只可能在对应的突出格，便要在交点或两个突出格中出现。三数占三格后可清除其余候选。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/14-firework-subset/01-reasoning-of-firework-subset.md">中文推导 ↗</a></div></div><div data-term="跨区数组 DDS 几格分属不同区域，候选种类数等于格数。 再逐个证明每种数在所选格中最多出现一次，才可认定每种都要出现。某数的所有可能位置都看见的外格，不能再填这个数。" class="entry"><div><span class="num">17</span><span>跨区数组<em>DDS</em></span></div><div class="entrybody"><b>几格分属不同区域，候选种类数等于格数。</b> 再逐个证明每种数在所选格中最多出现一次，才可认定每种都要出现。某数的所有可能位置都看见的外格，不能再填这个数。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/full-marking-techniques/11-distributed-disjoint-subset.md">中文推导 ↗</a></div></div><div data-term="宫内鱼 Franken Fish 把九宫也用作鱼形的基础区域或覆盖区域。 例如两列加一宫作为三个基础区域，再用三行去覆盖。先确认三个基础区域确实需要三次独立落点。还有鱼鳍时，须额外处理。" class="entry"><div><span class="num">18</span><span>宫内鱼<em>Franken Fish</em></span></div><div class="entrybody"><b>把九宫也用作鱼形的基础区域或覆盖区域。</b> 例如两列加一宫作为三个基础区域，再用三行去覆盖。先确认三个基础区域确实需要三次独立落点。还有鱼鳍时，须额外处理。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_fishc.php#ff">HoDoKu ↗</a></div></div><div data-term="交叉鱼 Mutant Fish 行与列可以出现在同一侧，宫也可参与。 不像标准鱼那样只用行对列。先标清哪些区域需要落点、哪些区域容纳落点，尤其要检查交叠处能否被重复计数。" class="entry"><div><span class="num">19</span><span>交叉鱼<em>Mutant Fish</em></span></div><div class="entrybody"><b>行与列可以出现在同一侧，宫也可参与。</b> 不像标准鱼那样只用行对列。先标清哪些区域需要落点、哪些区域容纳落点，尤其要检查交叠处能否被重复计数。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_fishc.php#mf">HoDoKu ↗</a></div></div><div data-term="孪生鱼 Siamese Fish 同一批候选可形成两套相近的带鳍鱼。 保持基础区域，改换一个覆盖区域。两套鱼分别找鳍和各自的删除目标，每套都独立成立时，可以合并两套删数。" class="entry"><div><span class="num">20</span><span>孪生鱼<em>Siamese Fish</em></span></div><div class="entrybody"><b>同一批候选可形成两套相近的带鳍鱼。</b> 保持基础区域，改换一个覆盖区域。两套鱼分别找鳍和各自的删除目标，每套都独立成立时，可以合并两套删数。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_fishc.php#sf">HoDoKu ↗</a></div></div><div data-term="毛刺鱼 Kraken Fish 带鳍鱼本来能删一个候选，但目标看不见所有鳍。 把情况分完。若所有鳍为假，普通鱼会删掉它。再逐个假设某个鳍为真，如果每个分支都能沿链排除同一目标，就可删。" class="entry"><div><span class="num">21</span><span>毛刺鱼<em>Kraken Fish</em></span></div><div class="entrybody"><b>带鳍鱼本来能删一个候选，但目标看不见所有鳍。</b> 把情况分完。若所有鳍为假，普通鱼会删掉它。再逐个假设某个鳍为真，如果每个分支都能沿链排除同一目标，就可删。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_last.php#kf">HoDoKu ↗</a></div></div></section><section data-scope="3" class="cluster"><h2>综合推理</h2><p class="intro">把多条推论或更大的候选结构放在一起核对。这一组适合在短链用熟后学习。这里只列识别线索，完整条件见原文。</p><div data-term="强制网 Forcing Net 一条推理需要同时用到前面两个或更多结果。 例如假设甲成立，同时排除乙和丙。某行的 5 原有三处，乙、丙都消失后才剩下最后一处。把共同前提和两个分支一起保留，才能解释这一步。" class="entry"><div><span class="num">22</span><span>强制网<em>Forcing Net</em></span></div><div class="entrybody"><b>一条推理需要同时用到前面两个或更多结果。</b> 例如假设甲成立，同时排除乙和丙。某行的 5 原有三处，乙、丙都消失后才剩下最后一处。把共同前提和两个分支一起保留，才能解释这一步。 <a rel="noopener noreferrer" target="_blank" href="https://hodoku.sourceforge.net/en/tech_last.php#fn">HoDoKu ↗</a></div></div><div data-term="孪生双值链 Twinned XY-Chains 两条潜在的双值环共享部分格子。 对关键候选分别讨论，观察一侧形成环时如何限制另一侧。只采纳所有可能情况都成立的结果。外形是两行三列并不能保证删数成立。" class="entry"><div><span class="num">23</span><span>孪生双值链<em>Twinned XY-Chains</em></span></div><div class="entrybody"><b>两条潜在的双值环共享部分格子。</b> 对关键候选分别讨论，观察一侧形成环时如何限制另一侧。只采纳所有可能情况都成立的结果。外形是两行三列并不能保证删数成立。 <a rel="noopener noreferrer" target="_blank" href="https://www.sudokuwiki.org/Twinned_XY_Chains">SudokuWiki ↗</a></div></div><div data-term="模板叠加 Pattern Overlay 只考虑一个数字在完整盘面上的所有可行布局。 逐一核对每行、每列、每宫恰好放一次该数的布局。存在可行布局时，所有布局都不使用的位置可删，所有布局都使用的位置可填。" class="entry"><div><span class="num">24</span><span>模板叠加<em>Pattern Overlay</em></span></div><div class="entrybody"><b>只考虑一个数字在完整盘面上的所有可行布局。</b> 逐一核对每行、每列、每宫恰好放一次该数的布局。存在可行布局时，所有布局都不使用的位置可删，所有布局都使用的位置可填。 <a rel="noopener noreferrer" target="_blank" href="https://www.sudokuwiki.org/Pattern_Overlay">SudokuWiki ↗</a></div></div><div data-term="多区域锁定集 MSLS 把若干行、列或宫中的多个数字一起计数。 若必须完成的填数次数刚好用尽所有可用位置的容量，就没有余量给额外候选。需先检查交叉格和重叠覆盖，避免把同一位置算两次。" class="entry"><div><span class="num">25</span><span>多区域锁定集<em>MSLS</em></span></div><div class="entrybody"><b>把若干行、列或宫中的多个数字一起计数。</b> 若必须完成的填数次数刚好用尽所有可用位置的容量，就没有余量给额外候选。需先检查交叉格和重叠覆盖，避免把同一位置算两次。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/rank-theory/06-multisector-locked-set/02-reasoning-of-multisector-locked-set.md">中文推导 ↗</a></div></div><div data-term="多米诺环 SK Loop 在四个宫里的矩形四角附近，寻找成对出现的候选组。 跟踪行、列与宫之间各组能容纳的数字个数。只有证明这些组恰好闭合、容量都用尽，才能排除组外与之竞争的候选。" class="entry"><div><span class="num">26</span><span>多米诺环<em>SK Loop</em></span></div><div class="entrybody"><b>在四个宫里的矩形四角附近，寻找成对出现的候选组。</b> 跟踪行、列与宫之间各组能容纳的数字个数。只有证明这些组恰好闭合、容量都用尽，才能排除组外与之竞争的候选。 <a rel="noopener noreferrer" target="_blank" href="https://www.sudokuwiki.org/SK_Loops">SudokuWiki ↗</a></div></div><div data-term="飞鱼 Exocet 先找一对基准格、两个目标格和相关交叉区域。 在基本型中，逐个验证基准候选在交叉区域的出现上限，证明基准格实际使用的两个数字也必须落在目标格。不能只凭形状删数。" class="entry"><div><span class="num">27</span><span>飞鱼<em>Exocet</em></span></div><div class="entrybody"><b>先找一对基准格、两个目标格和相关交叉区域。</b> 在基本型中，逐个验证基准候选在交叉区域的出现上限，证明基准格实际使用的两个数字也必须落在目标格。不能只凭形状删数。 <a rel="noopener noreferrer" target="_blank" href="https://github.com/kyoyama-kazusa/Sudoku/blob/main/docs/tutorial/exocet/01-reasoning-of-exocet.md">中文推导 ↗</a></div></div><div data-term="双飞鱼 Double Exocet 两套经过验证的飞鱼共享关键候选或交叉区域。 分别证明两套基准格与目标格的限制，再检查共享区域中哪些选择不能兼容。先读懂单个飞鱼，再看双飞鱼的联动。" class="entry"><div><span class="num">28</span><span>双飞鱼<em>Double Exocet</em></span></div><div class="entrybody"><b>两套经过验证的飞鱼共享关键候选或交叉区域。</b> 分别证明两套基准格与目标格的限制，再检查共享区域中哪些选择不能兼容。先读懂单个飞鱼，再看双飞鱼的联动。 <a rel="noopener noreferrer" target="_blank" href="https://www.sudokuwiki.org/Double_Exocet">SudokuWiki ↗</a></div></div></section></script>
+<script>
+'use strict';
+
+
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const ink='#173557', blue='#185cbd',orange='#ad4d13',edge='#ba3b36',grey='#536e8b', green='#007767';
+const rect=(x,y,w,h,c,r=0,str='none',sw=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke="'+str+'" stroke-width="'+sw+'" rx="'+r+'"/>';
+const line=(x,y,u,v,c,w)=>'<path d="M '+x+' '+y+' L '+u+' '+v+'" fill="none" stroke-linecap="round" stroke-width="'+w+'" stroke="'+c+'"/>';
+const label=(x,y,t,n=16,c=ink,b=500)=>'<text x="'+x+'" y="'+(y+n*.344)+'" font-family="Arial,Liberation Sans,Noto Sans CJK SC,sans-serif" font-size="'+n+'" font-weight="'+b+'" fill="'+c+'" text-anchor="middle">'+t+'</text>';
+const svg=(w,h,cls,desc,body)=>'<svg viewBox="0 0 '+w+' '+h+'" class="'+cls+'" role="'+(cls==='board'?'group':'img')+'" aria-label="'+desc+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
+function example(double=true,split=false){
+ const b=[],lst=split?[9,1,2,4,3,5,7,8,6]:[9,1,6,3,5,7,8,2,4],x=84,d=33,y=35,g=split?4:3;
+ const clue=(u,v,c,h)=>{b.push(rect(u-17,35,34,40,h,7),label(u,55,v,20,c,700))};
+ if(double)clue(19,16,orange,'#ffedda');clue(59,10,blue,'#dfedff');
+ b.push(label(58,16,'内',13,blue,650));
+ if(double)b.push(label(19,16,'外',13,orange,650));
+ for(let k=0;k<9;k++){
+  b.push(rect(x+d*k,y,d,40,k<2?'#e0eeff':k<g&&double?'#ffe6cf':'#f8fafd',0,'#bdcbda',.95),label(x+d*(k+.5),y+20,lst[k],20,k<2?blue:k<g&&double?orange:grey,650));
+ }
+ b.push(rect(x,y,d*9,40,'none',1,ink,1.8));
+ for(const [k,caption,xx]of [[2,'第一道',130],[g,'第二道',split?241:224]].slice(0,double?2:1)){
+  const lx=x+d*k;
+  b.push(line(lx,30,lx,78,edge,3.4),line(lx,80,lx,87,edge,1.35),line(lx,87,xx,91,edge,1.35),label(xx,103,caption,13.6,edge,620));
+ }
+ b.push(label(x+d,16,'9 + 1',14.2,blue,700));
+ if(double)b.push(label(x+d*(2+g)/2,16,split?'2 + 4':'6',14.2,orange,700));
+ return svg(384,117,'rowgraphic','从左往右读，前两格 9 加 1 为 10。'+(double?'跨过第一道宫界，再加 '+(split?'2 和 4':'6')+' 得 16。':''),b.join(''));
+}
+let layer=2,two=false;
+function renderStrip(){
+ $$('#layer button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.layer===layer)));
+ $('#strip').innerHTML=example(layer===2,two);
+ $('#math').innerHTML=layer===1?'9 + 1 = 10<small>从左边起，9 还不够，再加 1 刚好。第一道宫界画在第二格和第三格之间。</small>':
+ '16 − 10 = 6<small>'+(two?'这次中间两格是 2 和 4，合计也是 6。单看提示还不能确定分段长度。':'图中两道界之间只有一格，所以这一格是 6。若这段有两格，结果会怎样？')+'</small><button id="another" class="micro">'+(two?'换回中间一格':'换成中间两格')+'　↔</button>';
+ if($('#another'))$('#another').onclick=()=>{two=!two;renderStrip()};
+}
+$$('#layer button').forEach(el=>el.onclick=()=>{layer=+el.dataset.layer;renderStrip()});renderStrip();
+const digits=[4,1,2,3,1,4,3,2,2,3,1,4,3,2,4,1];
+const regions=[0,0,0,1,2,2,0,1,2,3,1,1,2,3,3,3];
+const cells=Array.from({length:16},(_,i)=>i),pos=i=>'ABCD'[i%4]+(1+Math.floor(i/4));
+const endpoints=cells.flatMap(i=>[...(i%4===3?[]:[[i,i+1]]),...(i>=12?[]:[[i,i+4]])]);
+const code=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b);
+const fullWall=endpoints.filter(([a,b])=>regions[a]!==regions[b]).map(v=>code(...v));
+const wallName=key=>key.split('-').map(i=>pos(+i)).join(' 和 ')+' 之间';
+const colors=['#deefff','#ffedcd','#d8f4ec','#eee7ff'];
+const tutorial=[
+ ['差值锁定 C2','看第二行左侧。内数 5 超过单格上限 4，三格又至少有 1＋2＋3＝6，所以第一段恰有两格。外数 8 必须占三格，因为两格最多是 7，四格合计 10。中间只有 C2，填 8−5＝3。D2 填 10−8＝2。',[6,7],['5-6','6-7'],[],['l2','ll2']],
+ ['沿 B 列往下读','上方内数 1，只能是 B1 填 1。第二段的和是 5−1＝4。列里已有 1，剩下两个数最少加到 5，所以 B2 一格填 4。第二行只剩 A2 填 1。',[1,5,4],['1-5','5-9'],[],['tB','ttB']],
+ ['第一宫从哪里拐弯','第一行左侧是 7。B1 已是 1，前两格最多加到 5，所以要取前三格，D1 是 3。A1、B1、C1 要再接一格。B1 下方已有宫界，A2 与 B2 又在同一宫，接 A2 就会超过四格，只能接 C2。',[3],['2-3','0-4','6-10'],[0],['l1']],
+ ['确定左边两宫','A 列最上面的 4 遇到 A1 下方宫界就停止，所以 A1 填 4，C1 填 2。第三行左侧 2 只能占一格，A3 填 2。A 列还缺 3，A4 填 3，第四行左侧也刚好到 3。A2、B2、A3、A4 组成一宫。',[0,2,8,12],['8-9','12-13'],[0,2],['tA','l3','l4']],
+ ['最后两宫和数字','从 D 列下方看，1 只能是 D4，D3 与 D4 之间有界。右上宫从 D1 只能沿 D2、D3 接到 C3。其余四格组成最后一宫。D 列缺 4，D3 填 4。C 列缺 1、4，C3 填 1，C4 填 4。最后 B3 填 3、B4 填 2。',[15,11,10,14,9,13],['11-15','9-10','10-14'],[0,1,2,3],['bD']]
+];
+function snapshot(s){
+ const walk=tutorial.slice(0,s+1),known=new Set(walk.flatMap(v=>v[2]));
+ return {nums:digits.map((d,i)=>known.has(i)?d:0),walls:new Set(walk.flatMap(v=>v[3])),shades:tutorial[s][4],high:tutorial[s][5]};
+}
+function attr(a){return 'role="button" tabindex="0" aria-label="'+a+'"'}
+function boardSvg({nums,walls,shades=[],high=[]},mode='show',focus=-1){
+ const X=79,Y=74,d=64,r=[],nav=[];
+ const x=i=>X+i%4*d,y=i=>Y+Math.floor(i/4)*d;
+ const note=(i,j,value,key,out=false)=>{
+   const on=high.includes(key),color=out?orange:blue;
+   r.push(rect(i-12,j-12,24,24,on?color:out?'#fff0df':'#e9f2ff',6),label(i,j,value,18,on?'white':color,700));
+ };
+ const axis=(i,j,v)=>r.push(label(i,j,v,13.5,grey,650));
+ for(let k=0;k<4;k++){
+  axis(X+d*(k+.5),Y-11,'ABCD'[k]);axis(X-12,Y+d*(k+.5),k+1);
+  note(X-34,Y+d*(k+.5),[7,5,2,3][k],'l'+(k+1));
+ }
+ note(X-62,Y+d*1.5,8,'ll2',true);
+ note(X+d*.5,Y-36,4,'tA');note(X+d*1.5,Y-36,1,'tB');note(X+d*1.5,Y-62,5,'ttB',true);
+ note(X+d*3.5,Y+d*4+22,1,'bD');
+ for(const i of cells){
+  const col=shades.includes(regions[i])?colors[regions[i]]:focus===i&&mode==='digit'?'#e9f3ff':'#fff';
+  r.push(rect(x(i),y(i),d,d,col,0,'#acbfd1',1.08));
+  if(nums[i])r.push(label(x(i)+32,y(i)+32,nums[i],31,ink,550));
+  if(mode==='digit'){
+   if(focus===i)r.push(rect(x(i)+3,y(i)+3,d-6,d-6,'none',6,blue,2));
+   nav.push('<g data-i="'+i+'" '+attr(pos(i)+' '+(nums[i]||'空格'))+'>'+rect(x(i)+1,y(i)+1,62,62,'transparent')+'</g>');
+  }
+ }
+ for(const [a,b] of endpoints){
+  const key=code(a,b),vertical=b===a+1,locked=walls.has(key);
+  const px=x(a)+(vertical?64:32),py=y(a)+(vertical?32:64);
+  if(locked)r.push(line(px-(vertical?0:32),py-(vertical?32:0),px+(vertical?0:32),py+(vertical?32:0),edge,4.7));
+  if(mode==='wall'){
+   const handle=locked?'':rect(px-(vertical?4:11),py-(vertical?11:4),vertical?8:22,vertical?22:8,'#aec9e6',4);
+   nav.push('<g data-edge="'+key+'" aria-pressed="'+locked+'" '+attr((locked?'取消':'标出')+wallName(key)+'的宫界')+'>'+handle+rect(px-(vertical?15:19),py-(vertical?19:15),vertical?30:38,vertical?38:30,'transparent')+'</g>');
+  }
+ }
+ r.push(rect(X,Y,d*4,d*4,'none',0,ink,3));
+ return svg(370,370,'board','四阶数独。第二行从左读，内数 5 外数 8。B 列从上读，内数 1 外数 5。',r.join('')+nav.join(''));
+}
+
+
+let tab='intro',state={nums:cells.map(()=>0),walls:new Set()},mode='digit',focus=4,historyStack=[],step=-1;
+const status=(message,level='')=>{$('#status').textContent=message;$('#status').dataset.level=level};
+const wallCount=()=>endpoints.reduce((s,p)=>s+state.walls.has(code(...p)),0);
+const complete=()=>state.nums.every((v,i)=>v===digits[i])&&state.walls.size===fullWall.length&&fullWall.every(k=>state.walls.has(k));
+function renderBoard(message){
+ const teaching=step>=0;
+ $('#modes').hidden=$('#workButtons').hidden=teaching;$('#guideHead').hidden=$('#guideButtons').hidden=!teaching;
+ $('#board').innerHTML=teaching?boardSvg(snapshot(step)):boardSvg({...state,shades:complete()?[0,1,2,3]:[]},mode,focus);
+ if(teaching){
+  $('#nstep').textContent='推理　'+(step+1)+' / '+tutorial.length;
+  $('#notes').innerHTML='<h3>'+tutorial[step][0]+'</h3><p>'+tutorial[step][1]+'</p>';
+  $('#prev').disabled=!step;$('#next').textContent=step===tutorial.length-1?'回到练习':'下一步';
+  return;
+ }
+ $$('#modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ $('#undo').disabled=!historyStack.length;$('#reset').disabled=!state.nums.some(Boolean)&&!state.walls.size;$('#pad').hidden=mode!=='digit';
+ if(complete())status('答对了。四个宫都连通，全部数字和边界提示都吻合。','ok');
+ else status(message||(mode==='digit'?'已选 '+pos(focus)+'。点格子，再选 1 至 4。红线表示宫界。':'点相邻格间的蓝短线划界，再点红线可取消。已画 '+wallCount()+' 段。'));
+}
+function save(){
+ historyStack.push({nums:state.nums.slice(),walls:new Set(state.walls),focus,mode});
+ if(historyStack.length>150)historyStack.shift();
+}
+function enter(n){if(step>=0||mode!=='digit'||state.nums[focus]===n)return;save();state.nums[focus]=n;renderBoard()}
+function pick(t){
+ if(step>=0)return;
+ const c=t.closest('[data-i]'),w=t.closest('[data-edge]');
+ if(c){focus=+c.dataset.i;renderBoard()}
+ if(w){const k=w.dataset.edge;save();if(state.walls.has(k))state.walls.delete(k);else state.walls.add(k);renderBoard()}
+}
+$('#board').onclick=e=>pick(e.target);
+$$('#modes [data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;renderBoard()});
+$$('#pad [data-n]').forEach(b=>b.onclick=()=>enter(+b.dataset.n));
+document.addEventListener('keydown',e=>{
+ if(tab!=='exercise'||step>=0||e.ctrlKey||e.altKey||e.metaKey)return;
+ const el=e.target.closest('[data-i],[data-edge]');
+ if(el&&['Enter',' '].includes(e.key)){
+  e.preventDefault();const selector=el.hasAttribute('data-i')?'[data-i="'+el.dataset.i+'"]':'[data-edge="'+el.dataset.edge+'"]';pick(el);$(selector)?.focus();return;
+ }
+ if(mode!=='digit')return;
+ if(['1','2','3','4','0','Backspace','Delete'].includes(e.key)){e.preventDefault();if(el?.hasAttribute('data-i'))focus=+el.dataset.i;enter(parseInt(e.key)||0);return}
+ const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];
+ if(!d)return;e.preventDefault();if(el?.hasAttribute('data-i'))focus=+el.dataset.i;
+ if(d===-1&&focus%4===0||d===1&&focus%4===3||focus+d<0||focus+d>15)return;
+ focus+=d;renderBoard();$('[data-i="'+focus+'"]').focus();
+});
+$('#undo').onclick=()=>{if(historyStack.length){const h=historyStack.pop();state={nums:h.nums,walls:h.walls};focus=h.focus;mode=h.mode;renderBoard('已撤销上一步。')}};
+$('#reset').onclick=()=>{save();state={nums:cells.map(()=>0),walls:new Set()};focus=4;mode='digit';renderBoard('已重置。可用撤销恢复上一步。')};
+$('#check').onclick=()=>{
+ const i=state.nums.findIndex((d,k)=>d&&d!==digits[k]),w=[...state.walls].find(k=>!fullWall.includes(k));
+ if(i>=0){focus=i;mode='digit';renderBoard();return status(pos(i)+' 里填的数字有误。先核对这行和这列的提示。','bad')}
+ if(w)return status(wallName(w)+' 不该有宫界。切到划宫界，点红线可取消。','bad');
+ if(complete())return renderBoard();
+ const n=state.nums.filter(Boolean).length;
+ status(n||state.walls.size?'目前都正确。还差 '+(16-n)+' 个数字、'+(fullWall.length-state.walls.size)+' 段宫界。':'先看看第二行。5 至少需要几个格？','ok');
+};
+$('#demo').onclick=()=>{step=0;renderBoard()};
+$('#returnWork').onclick=()=>{step=-1;renderBoard()};
+$('#prev').onclick=()=>{step=Math.max(0,step-1);renderBoard()};
+$('#next').onclick=()=>{step=step===tutorial.length-1?-1:step+1;renderBoard()};
+renderBoard();
+function go(v){
+ tab=v;$$('main>section').forEach(s=>s.hidden=s.id!==v);
+ $$('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===v)));window.scrollTo(0,0);
+}
+$$('[data-tab],[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.tab||b.dataset.go));
+let filter=-1;
+const visible=()=>$$('#library .entry').filter(e=>!e.hidden);
+function checkExpand(){
+ $('#expand').disabled=!visible().length;
+ $('#expand').textContent=visible().length&&visible().every(e=>e.open)?'全部收起':'全部展开';
+}
+function filterLibrary(){
+ const q=$('#find').value.toLowerCase().replace(/[-· \s]/g,'');
+ $$('.filter button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.filter===filter)));
+ $$('#library .cluster').forEach(box=>{
+  const relevant=filter===-1||filter===+box.dataset.scope;
+  box.querySelectorAll('.entry').forEach(e=>e.hidden=!relevant||!(box.querySelector('h2').textContent+e.dataset.term).toLowerCase().replace(/[-· \s]/g,'').includes(q));
+  box.hidden=!box.querySelector('.entry:not([hidden])');
+ });
+ const n=visible().length;
+ $('#count').textContent=n?n+' 个方向':'没有匹配项。试试其他关键词。';checkExpand();
+}
+$$('.filter button').forEach(b=>b.onclick=()=>{filter=+b.dataset.filter;filterLibrary()});
+$('#find').oninput=filterLibrary;
+$('#expand').onclick=()=>{const open=!visible().every(e=>e.open);visible().forEach(e=>e.open=open);checkExpand()};
+$$('#library .entry').forEach(e=>e.ontoggle=checkExpand);filterLibrary();
+function printGuide(){
+ const count=7;
+ const sheet=(i,txt)=>'<div id="p'+i+'" class="sheet"><div class="stamp"><span>数独研习　/　'+(i<=3?'混沌边界':'标准数独')+'</span><span>0'+i+'　/　0'+count+'</span></div>'+txt+'<div class="pf"><span>数独研习　·　变型与进阶</span><a href="#p1">目录</a><a href="#p'+(i===7?1:i+1)+'">'+(i===7?'回首页':'下一页')+' →</a></div></div>';
+ const ex1='<h1>混沌边界是什么？</h1><p class="deck">'+$('#intro .deck').innerHTML+'</p><div class="paper">'+example(true,false)+'<div class="formula">内层 10，外层 16<small>左边前两格 9＋1＝10。继续加上 6，合计 16。这里两道宫界之间恰好只有一格。</small></div></div>'+$('#explain').innerHTML+'<div class="info">外数减内数给出第二段的和。只有先确认这一段只有一格，才能把差值直接填进格子。没有给和的地方仍可有宫界。</div>'+
+ '<div class="keyref"><a href="https://sudoku.coach/zh-cn/s/JUCo">原题 · Double-Stuffed Crust 11 ↗</a><a href="https://www.bilibili.com/video/BV1RxSLz5Ev3/">双层题视频 ↗</a></div>'+
+ '<h2 style="font-size:19px;margin:15px 0 4px">按主题跳转</h2><div class="keyref"><a href="#p2">02 练习</a><a href="#p3">03 答案</a><a href="#p4">04 链与环</a><a href="#p5">05 唯一性</a><a href="#p6">06 数组与鱼</a><a href="#p7">07 综合</a></div>';
+ const note=k=>'<div class="guideone"><h3>'+(k+1)+'　'+tutorial[k][0]+'</h3><p>'+tutorial[k][1]+'</p></div>';
+ const ex2='<h2>试一题　/　四个宫，每宫四格</h2><p class="deck">'+$('#exercise .deck').innerHTML+'</p>'+boardSvg({nums:cells.map(()=>0),walls:new Set()})+'<p class="caption">蓝色为内数，橙色为外数。字母代表列，行号从上到下。先独立试一试。</p>'+[0,1,2].map(note).join('');
+ const ex3='<h2>答案　/　补齐四个宫</h2><p class="intro">红线是推出来的宫界。四种底色分别标出四个上下左右连通的宫。</p>'+boardSvg(snapshot(4))+[3,4].map(note).join('')+'<div class="info">这道练习的数字和宫界都只有一种解。核对第二行，前两格 1＋4＝5，前三格 1＋4＋3＝8。再核对 B 列，第一格是 1，前两格 1＋4＝5。</div><p class="caption">接下来是标准数独的 28 个学习方向。可以先看隐性待定数组链、待定唯一矩形链和守护者。各条目末尾的链接可打开参考资料。</p>';
+ const temp=document.createElement('div');temp.innerHTML=$('#printlib').textContent;
+ $('#printonly').innerHTML=[sheet(1,ex1),sheet(2,ex2),sheet(3,ex3),...Array.from(temp.children).map((c,k)=>sheet(4+k,c.outerHTML))].join('');
+}
+$('#print').onclick=()=>{printGuide();window.print()};window.addEventListener('beforeprint',printGuide);
+</script>
+</body>
+</html>
+

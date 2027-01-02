@@ -78,3 +78,51 @@ jobs:
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
             --title "数独工坊 1.0.1 测试版 1" \
             --notes "仅供测试。Android 8.0（API 26）及以上。测试版使用独立应用 ID 和临时签名，可以和原版并存，不覆盖原应用和存档；请从原应用导出备份后按需导入。下载 Sudoku-Workshop-Test.apk；校验值见 SHA256SUMS.txt。此版本替换了一道十七数题，并补全了 Gordon Royle / The University of Western Australia 的 CC BY 2.5 署名与许可（见代码中的 THIRD_PARTY_NOTICES.md）。未做真机验证。"
+
+  publish-107:
+    needs: build
+    if: github.event_name == 'push' && github.repository == 'ygxy3241-byte/shudugongfang' && github.ref == 'refs/heads/release/v1.0.7' && github.event.head_commit.message == 'Publish Sudoku v1.0.7'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check the signed Android build and the matching offline page
+        env:
+          SOURCE: cec5d53158922fca06c4fdfc2f0b4c8e3e0805f6
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$SOURCE"
+          git show "$SOURCE:sudoku-workshop.html" > release/v1.0.7/Sudoku-1.0.7.html
+          cd release/v1.0.7
+          grep -v -- '-Windows-Test.zip$' SHA256SUMS.txt | sha256sum --check -
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify --print-certs Sudoku-1.0.7.apk > APK-signature.txt
+          grep -F 'certificate SHA-256 digest: 12d9f7b65680a6a84b487c776d1b802fe6ef2c6cc7c8d71b7b16ce2c4d1a6e76' APK-signature.txt
+          "$tools/aapt" dump badging Sudoku-1.0.7.apk > APK-metadata.txt
+          grep -F "package: name='cn.sudoku.workshop.offline' versionCode='9' versionName='1.0.7'" APK-metadata.txt
+          grep -F "application-label:'数独'" APK-metadata.txt
+      - name: Include the Windows archive from the same source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: release/v1.0.7
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18347375210/zip" > Sudoku-1.0.7-Windows-Test.zip
+          sha256sum --check SHA256SUMS.txt
+          unzip -p Sudoku-1.0.7-Windows-Test.zip Windows-smoke.txt | grep -F 'PASS:'
+      - name: Attach verified files to the existing v1.0.7 draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: release/v1.0.7
+        run: |
+          set -euo pipefail
+          draft=$(gh api "repos/$GITHUB_REPOSITORY/releases/507302373" --jq '[.tag_name,.draft,.target_commitish,(.assets|length)]|@tsv')
+          test "$draft" = $'v1.0.7\ttrue\tcec5d53158922fca06c4fdfc2f0b4c8e3e0805f6\t0'
+          gh release upload v1.0.7 Sudoku-1.0.7-Windows-Test.zip Sudoku-1.0.7-update.html Sudoku-1.0.7.apk Sudoku-1.0.7.html Sudoku-Borders.html Sudoku-Borders.pdf SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY"
